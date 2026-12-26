@@ -1,0 +1,20 @@
+name = "studyflow-v2"
+main = "worker/index.ts"
+compatibility_date = "2026-01-15"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+# Uncomment after creating your D1 database (`npx wrangler d1 create studyflow-db`)
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "studyflow-db"
+# database_id = "REPLACE_WITH_YOUR_DATABASE_ID"
+
+# Uncomment after creating your R2 bucket (`npx wrangler r2 bucket create studyflow-media`)
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "studyflow-media"

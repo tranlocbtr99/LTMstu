@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-paper: #f6f3ec;
+  --color-paper-deep: #ece6d9;
+  --color-ink: #1b2127;
+  --color-ink-soft: #525d68;
+  --color-cinnabar: #c2412d;
+  --color-cinnabar-soft: #f9ebe8;
+  --color-jade: #1f6e5c;
+  --color-jade-soft: #e6f2ef;
+  --color-slate-accent: #364b63;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-image:
+      radial-gradient(ellipse 68% 45% at 10% -8%, rgba(194, 65, 45, 0.075), transparent 65%),
+      radial-gradient(ellipse 55% 40% at 92% 8%, rgba(31, 110, 92, 0.08), transparent 62%),
+      radial-gradient(ellipse 70% 50% at 50% 100%, rgba(54, 75, 99, 0.06), transparent 68%);
+    background-attachment: fixed;
+  }
+}
+
+/* Liquid porcelain glassmorphism */
+.porcelain {
+  background: rgba(255, 253, 249, 0.82);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid rgba(27, 33, 39, 0.09);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 14px 36px -20px rgba(27, 33, 39, 0.16);
+}
+
+.porcelain-solid {
+  background: #fffdf9;
+  border: 1px solid rgba(27, 33, 39, 0.1);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset,
+    0 14px 32px -18px rgba(27, 33, 39, 0.18);
+}
+
+/* Editorial ink-seal accent */
+.ink-seal {
+  background: linear-gradient(135deg, #c2412d 0%, #a53120 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.25) inset,
+    0 8px 20px -8px rgba(194, 65, 45, 0.55);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.hairline {
+  border-color: rgba(27, 33, 39, 0.09);
+}
+
+/* 3D Perspective Flashcard helpers */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Subtle rice-paper grain overlay */
+.paper-grain {
+  background-image: radial-gradient(rgba(27, 33, 39, 0.04) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* ============================================================================
+   Mực Đêm (Sumi Night) — Dark Ink Reading Mode
+   ============================================================================ */
+html.dark {
+  --color-paper: #12161a;
+  --color-paper-deep: #252e36;
+  --color-ink: #ede7dc;
+  --color-ink-soft: #a6b0ba;
+  --color-cinnabar: #e26a56;
+  --color-cinnabar-soft: rgba(226, 106, 86, 0.16);
+  --color-jade: #3ca88e;
+  --color-jade-soft: rgba(60, 168, 142, 0.16);
+  --color-slate-accent: #7da0c4;
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #12161a;
+  color: #ede7dc;
+  background-image:
+    radial-gradient(ellipse 68% 45% at 10% -8%, rgba(226, 106, 86, 0.1), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 92% 8%, rgba(60, 168, 142, 0.1), transparent 62%),
+    radial-gradient(ellipse 70% 50% at 50% 100%, rgba(125, 160, 196, 0.08), transparent 68%);
+}
+
+html.dark .porcelain {
+  background: rgba(27, 34, 40, 0.86);
+  border: 1px solid rgba(237, 231, 220, 0.09);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 16px 38px -20px rgba(0, 0, 0, 0.6);
+}
+
+html.dark .porcelain-solid {
+  background: #1b2228;
+  border: 1px solid rgba(237, 231, 220, 0.11);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 16px 36px -18px rgba(0, 0, 0, 0.65);
+}
+
+html.dark .hairline {
+  border-color: rgba(237, 231, 220, 0.1);
+}
+
+html.dark .paper-grain {
+  background-image: radial-gradient(rgba(237, 231, 220, 0.045) 1px, transparent 0);
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/90,
+html.dark .bg-white\/85,
+html.dark .bg-white\/80,
+html.dark .bg-white\/75,
+html.dark .bg-white\/70 {
+  background-color: #202931;
+}
+
+html.dark .bg-ink {
+  background-color: #ede7dc;
+  color: #12161a;
+}
+
+html.dark .bg-ink.text-white {
+  color: #12161a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
