@@ -9,10 +9,10 @@ binding = "ASSETS"
 not_found_handling = "single-page-application"
 
 [vars]
-LATEST_APK_VERSION = "2.1.3"
-LATEST_APK_VERSION_CODE = "5"
-LATEST_APK_URL = "https://github.com/tranlocbtr99/LTMstu/releases/download/v2.1.3/StudyFlow-v2.1.3.apk"
-LATEST_APK_NOTES = "StudyFlow v2.1.3 — Sửa triệt để lỗi gãy dòng/cắt chữ trên 360dp, sửa màu thanh trạng thái hệ thống, làm gọn Tổng quan, TKB và Môn học."
+LATEST_APK_VERSION = "2.1.4"
+LATEST_APK_VERSION_CODE = "6"
+LATEST_APK_URL = "https://github.com/tranlocbtr99/LTMstu/releases/download/v2.1.4/StudyFlow-v2.1.4.apk"
+LATEST_APK_NOTES = "StudyFlow v2.1.4 — Tinh chỉnh trực quan bằng Compose Preview 360dp: cân bằng chiều cao thẻ Bento, sửa cắt chữ GPA & Retake ROI, tối ưu hiển thị tức thì."
 
 [[d1_databases]]
 binding = "DB"

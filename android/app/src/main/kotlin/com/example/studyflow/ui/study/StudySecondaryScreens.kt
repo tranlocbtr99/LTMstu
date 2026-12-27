@@ -57,6 +57,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.studyflow.R
@@ -181,9 +182,19 @@ fun ReviewScreen(
                 )
               }
               Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(state.examPack.title, style = MaterialTheme.typography.titleLarge)
+                Text(
+                  state.examPack.title,
+                  style = MaterialTheme.typography.titleMedium,
+                  maxLines = 2,
+                  overflow = TextOverflow.Ellipsis,
+                )
                 if (state.examPack.overview.isNotBlank()) {
-                  Text(state.examPack.overview, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                  Text(
+                    state.examPack.overview,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                  )
                 }
               }
             }
@@ -881,11 +892,19 @@ fun GpaScreen(
                   )
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                  EditorialBadge("HOẠCH ĐỊNH GPA", JadeSoft, Jade)
-                  Text("Học lực $rank", style = MaterialTheme.typography.titleLarge)
+                  EditorialBadge("GPA", JadeSoft, Jade)
+                  Text(
+                    "Học lực $rank",
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                  )
                   Text(
                     "$totalCredits / ${state.totalCreditsGoal} TC",
                     style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                    softWrap = false,
                   )
                 }
               }
@@ -1008,11 +1027,14 @@ fun GpaScreen(
                     verticalAlignment = Alignment.CenterVertically,
                   ) {
                     Column(Modifier.weight(1f)) {
-                      Text("#${idx + 1} · ${course.code} (${course.credits} TC)", style = MaterialTheme.typography.labelSmall, color = Cinnabar)
-                      Text(course.name, style = MaterialTheme.typography.titleMedium)
+                      Text("#${idx + 1} · ${course.code} (${course.credits} TC)", style = MaterialTheme.typography.labelSmall, color = Cinnabar, maxLines = 1, softWrap = false)
+                      Text(course.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                       Text(
-                        "${"%.1f".format(course.grade10)} (${grade10ToLetter(course.grade10)}) → A (4.0) · GPA mới: ${"%.2f".format((gpa4 + gain).coerceAtMost(4.0f))}",
+                        "${"%.1f".format(course.grade10)} (${grade10ToLetter(course.grade10)}) → A · Mới: ${"%.2f".format((gpa4 + gain).coerceAtMost(4.0f))}",
                         style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
                       )
                     }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {

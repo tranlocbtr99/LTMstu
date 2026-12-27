@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -112,13 +113,16 @@ fun StaggeredReveal(
   modifier: Modifier = Modifier,
   content: @Composable () -> Unit,
 ) {
-  val progress = remember { Animatable(0f) }
-  LaunchedEffect(index) {
-    delay((index.coerceIn(0, 6) * 42L))
-    progress.animateTo(
-      targetValue = 1f,
-      animationSpec = tween(durationMillis = 380, easing = FastOutSlowInEasing),
-    )
+  val inPreview = LocalInspectionMode.current
+  val progress = remember { Animatable(if (inPreview) 1f else 0f) }
+  LaunchedEffect(index, inPreview) {
+    if (!inPreview) {
+      delay((index.coerceIn(0, 6) * 35L))
+      progress.animateTo(
+        targetValue = 1f,
+        animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
+      )
+    }
   }
   Box(
     modifier = modifier.graphicsLayer {

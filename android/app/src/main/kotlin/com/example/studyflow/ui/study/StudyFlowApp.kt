@@ -558,7 +558,7 @@ private fun FloatingPillNavBar(
 }
 
 @Composable
-private fun OverviewScreen(
+internal fun OverviewScreen(
   state: StudyUiState,
   dueFlashcardsCount: Int,
   onOpenRecorder: () -> Unit,
@@ -772,13 +772,19 @@ private fun OverviewScreen(
       }
     }
 
-    // Today quick strip: Timetable today + Due Flashcards
+    // Today quick strip: equal-height Bento cards with strict single-line labels
     item {
       StaggeredReveal(2) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+          modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min),
+        ) {
           Surface(
             modifier = Modifier
               .weight(1f)
+              .fillMaxHeight()
               .tactilePressScale(onClick = onGoTimetable),
             shape = RoundedCornerShape(22.dp),
             color = Porcelain,
@@ -787,13 +793,15 @@ private fun OverviewScreen(
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
               Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(Icons.Rounded.Schedule, contentDescription = null, tint = InkSoft, modifier = Modifier.size(14.dp))
-                Text("HÔM NAY", style = MaterialTheme.typography.labelSmall)
+                Text("HÔM NAY", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
               }
-              Text("${todaySlots.size} ca học", style = MaterialTheme.typography.titleLarge)
+              Text("${todaySlots.size} ca học", style = MaterialTheme.typography.titleLarge, maxLines = 1, softWrap = false)
               Text(
-                todaySlots.firstOrNull()?.let { "${it.startTime} · ${it.courseName}" } ?: "Không có lớp hôm nay",
+                todaySlots.firstOrNull()?.let { "${it.startTime} · ${it.courseName}" } ?: "Không có lớp",
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
               )
             }
           }
@@ -801,6 +809,7 @@ private fun OverviewScreen(
           Surface(
             modifier = Modifier
               .weight(1f)
+              .fillMaxHeight()
               .tactilePressScale(onClick = onGoReview),
             shape = RoundedCornerShape(22.dp),
             color = if (dueFlashcardsCount > 0) CinnabarSoft else JadeSoft,
@@ -818,14 +827,24 @@ private fun OverviewScreen(
                   "FLASHCARD SRS",
                   style = MaterialTheme.typography.labelSmall,
                   color = if (dueFlashcardsCount > 0) Cinnabar else Jade,
+                  maxLines = 1,
+                  softWrap = false,
                 )
               }
               Text(
                 "$dueFlashcardsCount thẻ đến hạn",
                 style = MaterialTheme.typography.titleLarge,
                 color = SumiInk,
+                maxLines = 1,
+                softWrap = false,
               )
-              Text("Chạm để ôn tập ngay →", style = MaterialTheme.typography.bodySmall)
+              Text(
+                "Ôn tập ngay →",
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+              )
             }
           }
         }
@@ -978,7 +997,7 @@ private fun OverviewScreen(
 }
 
 @Composable
-private fun TimetableScreen(
+internal fun TimetableScreen(
   state: StudyUiState,
   onAddSlot: (String, Int, String, String, String, String) -> Unit,
   onUpdateSlot: (String, String, Int, String, String, String, String) -> Unit,
@@ -1404,7 +1423,7 @@ private fun TimetableScreen(
 }
 
 @Composable
-private fun CoursesScreen(
+internal fun CoursesScreen(
   state: StudyUiState,
   onSelectLesson: (String) -> Unit,
   onDeleteLesson: (String) -> Unit,
