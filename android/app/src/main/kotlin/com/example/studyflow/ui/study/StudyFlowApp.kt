@@ -39,10 +39,23 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Insights
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -63,9 +76,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
+import dev.chrisbanes.haze.materials.HazeMaterials
+import java.util.Calendar
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -128,6 +151,14 @@ fun StudyFlowApp(vm: StudyFlowViewModel = viewModel()) {
       AppLaunchStage.Consent -> PolicyConsentScreen(onAccept = vm::acceptPolicy)
       AppLaunchStage.Main -> {
         val dueFlashcardsCount = state.examPack.flashcards.count { it.isDue() }
+        val hazeState = remember { HazeState() }
+        val greeting = remember {
+          when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
+            in 5..11 -> "Chào buổi sáng"
+            in 12..17 -> "Chào buổi chiều"
+            else -> "Chào buổi tối"
+          }
+        }
 
         LaunchedEffect(state.statusMessage) {
           state.statusMessage?.let { msg ->
@@ -143,11 +174,16 @@ fun StudyFlowApp(vm: StudyFlowViewModel = viewModel()) {
             FloatingPillNavBar(
               currentTab = state.tab,
               dueReviewCount = dueFlashcardsCount,
+              hazeState = hazeState,
               onSelect = vm::selectTab,
             )
           },
         ) { innerPadding ->
-          Box(modifier = Modifier.fillMaxSize()) {
+          Box(
+            modifier = Modifier
+              .fillMaxSize()
+              .hazeSource(state = hazeState),
+          ) {
             // Subtle animated Ink-Wash ambient header backdrop
             InkMistAmbientBackdrop(
               modifier = Modifier
@@ -161,7 +197,7 @@ fun StudyFlowApp(vm: StudyFlowViewModel = viewModel()) {
                 .statusBarsPadding()
                 .padding(bottom = innerPadding.calculateBottomPadding()),
             ) {
-              // Editorial Top Header
+              // Editorial Top Header (Clean, modern, zero dev-URL clutter)
               Row(
                 modifier = Modifier
                   .fillMaxWidth()
@@ -171,62 +207,95 @@ fun StudyFlowApp(vm: StudyFlowViewModel = viewModel()) {
               ) {
                 Row(
                   verticalAlignment = Alignment.CenterVertically,
-                  horizontalArrangement = Arrangement.spacedBy(10.dp),
-                  modifier = Modifier.tactilePressScale { vm.selectTab(NavTab.Settings) },
+                  horizontalArrangement = Arrangement.spacedBy(11.dp),
                 ) {
                   Box(
                     modifier = Modifier
                       .size(40.dp)
-                      .clip(RoundedCornerShape(13.dp))
-                      .background(SumiInk),
+                      .clip(RoundedCornerShape(14.dp))
+                      .background(
+                        Brush.linearGradient(
+                          listOf(SumiInk, Color(0xFF2D3945)),
+                        ),
+                      ),
                     contentAlignment = Alignment.Center,
                   ) {
                     Text(
                       "S",
                       color = Paper,
-                      fontFamily = FontFamily.Serif,
                       fontWeight = FontWeight.Bold,
                       fontSize = 19.sp,
                     )
                   }
                   Column {
-                    Text("StudyFlow v2", style = MaterialTheme.typography.titleLarge)
+                    Text(
+                      if (state.syncUsername != null) "$greeting, ${state.syncUsername}" else greeting,
+                      style = MaterialTheme.typography.bodySmall,
+                      color = InkSoft,
+                    )
                     Row(
                       verticalAlignment = Alignment.CenterVertically,
-                      horizontalArrangement = Arrangement.spacedBy(5.dp),
+                      horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
+                      Text("StudyFlow", style = MaterialTheme.typography.titleLarge)
                       Box(
                         modifier = Modifier
                           .size(7.dp)
                           .clip(CircleShape)
-                          .background(if (state.aiConfigured) Jade else Cinnabar),
-                      )
-                      Text(
-                        if (state.aiConfigured) {
-                          if (state.syncUsername != null) "GEMINI · CLOUD (${state.syncUsername})" else "GEMINI API SẴN SÀNG"
-                        } else {
-                          "CHẠM ĐỂ CÀI ĐẶT API & SYNC"
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (state.aiConfigured) Jade else Cinnabar,
+                          .background(if (state.serverOnline) Jade else Cinnabar.copy(alpha = 0.7f)),
                       )
                     }
                   }
                 }
 
-                Surface(
-                  modifier = Modifier.tactilePressScale(onClick = { vm.openRecorder() }),
-                  shape = CircleShape,
-                  color = Cinnabar,
-                  shadowElevation = 4.dp,
+                Row(
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                  Text(
-                    "● Ghi âm AI",
-                    modifier = Modifier.padding(horizontal = 15.dp, vertical = 9.dp),
-                    color = Porcelain,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                  )
+                  Surface(
+                    modifier = Modifier.tactilePressScale(onClick = { vm.openRecorder() }),
+                    shape = CircleShape,
+                    color = Cinnabar,
+                    shadowElevation = 6.dp,
+                  ) {
+                    Row(
+                      modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp),
+                      verticalAlignment = Alignment.CenterVertically,
+                      horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                      Icon(
+                        imageVector = Icons.Rounded.Mic,
+                        contentDescription = "Ghi âm AI",
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp),
+                      )
+                      Text(
+                        "Ghi âm",
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                      )
+                    }
+                  }
+
+                  Surface(
+                    modifier = Modifier
+                      .size(38.dp)
+                      .tactilePressScale(onClick = { vm.selectTab(NavTab.Settings) }),
+                    shape = CircleShape,
+                    color = if (state.tab == NavTab.Settings) SumiInk else Porcelain,
+                    border = BorderStroke(1.dp, Hairline),
+                    shadowElevation = 2.dp,
+                  ) {
+                    Box(contentAlignment = Alignment.Center) {
+                      Icon(
+                        imageVector = Icons.Rounded.Tune,
+                        contentDescription = "Cài đặt",
+                        tint = if (state.tab == NavTab.Settings) Porcelain else SumiInk,
+                        modifier = Modifier.size(18.dp),
+                      )
+                    }
+                  }
                 }
               }
 
@@ -347,58 +416,68 @@ fun StudyFlowApp(vm: StudyFlowViewModel = viewModel()) {
   }
 }
 
+@OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 private fun FloatingPillNavBar(
   currentTab: NavTab,
   dueReviewCount: Int,
+  hazeState: HazeState,
   onSelect: (NavTab) -> Unit,
 ) {
+  val haptic = LocalHapticFeedback.current
+  val primaryTabs = remember {
+    listOf(
+      Triple(NavTab.Overview, "Tổng quan", Icons.Rounded.Home),
+      Triple(NavTab.Timetable, "TKB", Icons.Rounded.CalendarMonth),
+      Triple(NavTab.Courses, "Môn học", Icons.Rounded.AutoStories),
+      Triple(NavTab.Review, "Ôn tập", Icons.Rounded.AutoAwesome),
+      Triple(NavTab.Gpa, "GPA", Icons.Rounded.Insights),
+    )
+  }
+
   Box(
     modifier = Modifier
       .fillMaxWidth()
       .navigationBarsPadding()
-      .padding(horizontal = 10.dp, vertical = 8.dp),
+      .padding(horizontal = 14.dp, vertical = 10.dp),
     contentAlignment = Alignment.Center,
   ) {
-    Surface(
-      modifier = Modifier.fillMaxWidth(),
-      shape = CircleShape,
-      color = Porcelain.copy(alpha = 0.96f),
-      border = BorderStroke(1.dp, Hairline),
-      shadowElevation = 8.dp,
+    Box(
+      modifier = Modifier
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(28.dp))
+        .hazeEffect(
+          state = hazeState,
+          style = HazeMaterials.ultraThin(),
+        )
+        .background(Porcelain.copy(alpha = 0.78f))
+        .padding(5.dp),
     ) {
       Row(
-        modifier = Modifier
-          .fillMaxWidth()
-          .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        NavTab.entries.forEach { tab ->
+        primaryTabs.forEach { (tab, compactLabel, icon: ImageVector) ->
           val active = tab == currentTab
           val pillBg by animateColorAsState(
             targetValue = if (active) SumiInk else Color.Transparent,
-            animationSpec = tween(240),
+            animationSpec = tween(260),
             label = "navBg",
           )
-          val labelColor by animateColorAsState(
+          val contentColor by animateColorAsState(
             targetValue = if (active) Porcelain else InkSoft,
-            animationSpec = tween(240),
+            animationSpec = tween(260),
             label = "navFg",
           )
           val pillScale by animateFloatAsState(
-            targetValue = if (active) 1.02f else 0.98f,
-            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+            targetValue = if (active) 1.03f else 0.96f,
+            animationSpec = spring(
+              dampingRatio = Spring.DampingRatioMediumBouncy,
+              stiffness = Spring.StiffnessMediumLow,
+            ),
             label = "navScale",
           )
-          val compactLabel = when (tab) {
-            NavTab.Overview -> "Tổng quan"
-            NavTab.Timetable -> "TKB"
-            NavTab.Courses -> "Môn học"
-            NavTab.Review -> "Ôn tập"
-            NavTab.Gpa -> "GPA"
-            NavTab.Settings -> "Cài đặt"
-          }
 
           Box(
             modifier = Modifier
@@ -407,30 +486,45 @@ private fun FloatingPillNavBar(
                 scaleX = pillScale
                 scaleY = pillScale
               }
-              .clip(CircleShape)
+              .clip(RoundedCornerShape(22.dp))
               .background(pillBg)
-              .clickable { onSelect(tab) }
-              .padding(horizontal = 4.dp, vertical = 9.dp),
+              .clickable {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onSelect(tab)
+              }
+              .padding(vertical = 7.dp, horizontal = 2.dp),
             contentAlignment = Alignment.Center,
           ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(
+              horizontalAlignment = Alignment.CenterHorizontally,
+              verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+              Box {
+                Icon(
+                  imageVector = icon,
+                  contentDescription = compactLabel,
+                  tint = contentColor,
+                  modifier = Modifier.size(19.dp),
+                )
+                if (tab == NavTab.Review && dueReviewCount > 0) {
+                  Box(
+                    modifier = Modifier
+                      .align(Alignment.TopEnd)
+                      .size(7.dp)
+                      .clip(CircleShape)
+                      .background(if (active) CinnabarSoft else Cinnabar),
+                  )
+                }
+              }
               Text(
                 compactLabel,
                 fontSize = 10.sp,
                 fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                color = labelColor,
+                color = contentColor,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,
               )
-              if (tab == NavTab.Review && dueReviewCount > 0) {
-                Box(
-                  modifier = Modifier
-                    .size(5.dp)
-                    .clip(CircleShape)
-                    .background(if (active) CinnabarSoft else Cinnabar),
-                )
-              }
             }
           }
         }
@@ -468,32 +562,76 @@ private fun OverviewScreen(
   ) {
     item {
       StaggeredReveal(0) {
-        Surface(
-          modifier = Modifier.fillMaxWidth(),
-          shape = RoundedCornerShape(28.dp),
-          color = Porcelain,
-          border = BorderStroke(1.dp, Hairline),
-          shadowElevation = 2.dp,
-        ) {
-          Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            EditorialBadge("GHI ÂM THÔNG MINH · GEMINI-TRANSCRIBE-1", CinnabarSoft, Cinnabar)
-            Text("Biến mỗi buổi giảng thành ghi chú ôn thi có trích dẫn.", style = MaterialTheme.typography.displaySmall)
-            Text(
-              "Tách giọng giảng viên, gắn mốc Trọng tâm thi ngay khi nghe, lưu offline bền vững và đồng bộ Cloudflare D1.",
-              style = MaterialTheme.typography.bodySmall,
+        // Dramatic Dark Sumi-Ink Editorial Hero Card
+        Box(
+          modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(30.dp))
+            .background(
+              Brush.linearGradient(
+                listOf(
+                  Color(0xFF171E26),
+                  Color(0xFF281F25),
+                  Color(0xFF162824),
+                ),
+              ),
             )
-            Spacer(Modifier.height(4.dp))
+            .padding(22.dp),
+        ) {
+          Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
+            Surface(
+              shape = CircleShape,
+              color = Color(0x33E0654A),
+            ) {
+              Row(
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+              ) {
+                Icon(
+                  Icons.Rounded.AutoAwesome,
+                  contentDescription = null,
+                  tint = Color(0xFFFFB4A2),
+                  modifier = Modifier.size(13.dp),
+                )
+                Text(
+                  "GEMINI STUDIO · GHI ÂM & PDF",
+                  style = MaterialTheme.typography.labelSmall,
+                  color = Color(0xFFFFD6CC),
+                )
+              }
+            }
+            Text(
+              "Biến mỗi buổi giảng thành ghi chú ôn thi có trích dẫn.",
+              style = MaterialTheme.typography.displaySmall,
+              color = Color(0xFFF7F4EE),
+            )
+            Text(
+              "Tách giọng giảng viên, gắn mốc Trọng tâm thi, nhập Slide PDF và đồng bộ Cloud D1.",
+              style = MaterialTheme.typography.bodySmall,
+              color = Color(0xFFB8C2CC),
+            )
+            Spacer(Modifier.height(2.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
               Button(
                 onClick = onOpenRecorder,
-                colors = ButtonDefaults.buttonColors(containerColor = SumiInk),
+                colors = ButtonDefaults.buttonColors(
+                  containerColor = Cinnabar,
+                  contentColor = Color.White,
+                ),
                 shape = CircleShape,
-              ) { Text("Mở phòng ghi âm") }
+              ) {
+                Icon(Icons.Rounded.Mic, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Mở phòng ghi âm", fontWeight = FontWeight.SemiBold)
+              }
               OutlinedButton(
                 onClick = onGoCourses,
-                border = BorderStroke(1.dp, Hairline),
+                border = BorderStroke(1.dp, Color(0x44FFFFFF)),
                 shape = CircleShape,
-              ) { Text("Xem ghi chú", color = SumiInk) }
+              ) {
+                Text("Xem ghi chú", color = Color(0xFFF7F4EE))
+              }
             }
           }
         }
@@ -505,12 +643,23 @@ private fun OverviewScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
           Surface(
             modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(24.dp),
             color = Porcelain,
-            border = BorderStroke(1.dp, Hairline),
+            shadowElevation = 4.dp,
           ) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-              Text("GPA TÍCH LUỸ", style = MaterialTheme.typography.labelSmall)
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+              Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(
+                  modifier = Modifier
+                    .size(26.dp)
+                    .clip(CircleShape)
+                    .background(JadeSoft),
+                  contentAlignment = Alignment.Center,
+                ) {
+                  Icon(Icons.Rounded.School, contentDescription = null, tint = Jade, modifier = Modifier.size(14.dp))
+                }
+                Text("GPA TÍCH LUỸ", style = MaterialTheme.typography.labelSmall)
+              }
               Text("%.2f".format(gpa4), style = MaterialTheme.typography.displaySmall, color = Jade)
               Text("$totalCredits TC · Mục tiêu ${"%.2f".format(state.targetGpa)}", style = MaterialTheme.typography.bodySmall)
             }
@@ -518,12 +667,23 @@ private fun OverviewScreen(
 
           Surface(
             modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(24.dp),
             color = Porcelain,
-            border = BorderStroke(1.dp, Hairline),
+            shadowElevation = 4.dp,
           ) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-              Text("KỲ THI GẦN NHẤT", style = MaterialTheme.typography.labelSmall)
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+              Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(
+                  modifier = Modifier
+                    .size(26.dp)
+                    .clip(CircleShape)
+                    .background(CinnabarSoft),
+                  contentAlignment = Alignment.Center,
+                ) {
+                  Icon(Icons.Rounded.EventAvailable, contentDescription = null, tint = Cinnabar, modifier = Modifier.size(14.dp))
+                }
+                Text("KỲ THI GẦN NHẤT", style = MaterialTheme.typography.labelSmall)
+              }
               val daysLabel = when (val d = nextExam?.second) {
                 null -> "—"
                 0 -> "Hôm nay"
@@ -545,12 +705,15 @@ private fun OverviewScreen(
             modifier = Modifier
               .weight(1f)
               .tactilePressScale(onClick = onGoTimetable),
-            shape = RoundedCornerShape(20.dp),
-            color = PaperDeep,
-            border = BorderStroke(1.dp, Hairline),
+            shape = RoundedCornerShape(22.dp),
+            color = Porcelain,
+            shadowElevation = 3.dp,
           ) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-              Text("LỊCH HỌC HÔM NAY", style = MaterialTheme.typography.labelSmall)
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+              Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(Icons.Rounded.Schedule, contentDescription = null, tint = InkSoft, modifier = Modifier.size(14.dp))
+                Text("HÔM NAY", style = MaterialTheme.typography.labelSmall)
+              }
               Text("${todaySlots.size} ca học", style = MaterialTheme.typography.titleLarge)
               Text(
                 todaySlots.firstOrNull()?.let { "${it.startTime} · ${it.courseName}" } ?: "Không có lớp hôm nay",
@@ -564,16 +727,24 @@ private fun OverviewScreen(
             modifier = Modifier
               .weight(1f)
               .tactilePressScale(onClick = onGoReview),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(22.dp),
             color = if (dueFlashcardsCount > 0) CinnabarSoft else JadeSoft,
-            border = BorderStroke(1.dp, if (dueFlashcardsCount > 0) Cinnabar.copy(alpha = 0.35f) else Jade.copy(alpha = 0.35f)),
+            shadowElevation = 2.dp,
           ) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-              Text(
-                "FLASHCARD SRS",
-                style = MaterialTheme.typography.labelSmall,
-                color = if (dueFlashcardsCount > 0) Cinnabar else Jade,
-              )
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+              Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(
+                  Icons.Rounded.Style,
+                  contentDescription = null,
+                  tint = if (dueFlashcardsCount > 0) Cinnabar else Jade,
+                  modifier = Modifier.size(14.dp),
+                )
+                Text(
+                  "FLASHCARD SRS",
+                  style = MaterialTheme.typography.labelSmall,
+                  color = if (dueFlashcardsCount > 0) Cinnabar else Jade,
+                )
+              }
               Text(
                 "$dueFlashcardsCount thẻ đến hạn",
                 style = MaterialTheme.typography.titleLarge,

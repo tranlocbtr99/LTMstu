@@ -193,6 +193,7 @@ fun PolicyConsentScreen(
 ) {
   var checked by remember { mutableStateOf(false) }
   var showFullPolicy by remember { mutableStateOf(false) }
+  var showAdvancedServer by remember { mutableStateOf(false) }
 
   Box(
     modifier = Modifier
@@ -363,6 +364,7 @@ fun SettingsScreen(
   var syncUser by remember { mutableStateOf("") }
   var syncPass by remember { mutableStateOf("") }
   var showFullPolicy by remember { mutableStateOf(false) }
+  var showAdvancedServer by remember { mutableStateOf(false) }
 
   var micGranted by remember {
     mutableStateOf(
@@ -481,48 +483,26 @@ fun SettingsScreen(
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
               item {
                 EditorialBadge(
-                  text = if (state.serverOnline) "API ONLINE" else "API OFFLINE",
+                  text = if (state.serverOnline) "CLOUD SẴN SÀNG" else "NGOẠI TUYẾN",
                   containerColor = if (state.serverOnline) JadeSoft else CinnabarSoft,
                   contentColor = if (state.serverOnline) Jade else Cinnabar,
                 )
               }
               item {
                 EditorialBadge(
-                  text = if (state.aiConfigured) "GEMINI AI ✓" else "GEMINI AI ✕",
-                  containerColor = if (state.aiConfigured) JadeSoft else PaperDeep,
-                  contentColor = if (state.aiConfigured) Jade else InkSoft,
-                )
-              }
-              item {
-                EditorialBadge(
-                  text = if (state.d1Configured) "D1 DB ✓" else "D1 DB ✕",
+                  text = if (state.d1Configured) "ĐỒNG BỘ D1 ✓" else "D1 CHƯA GẮN",
                   containerColor = if (state.d1Configured) JadeSoft else PaperDeep,
                   contentColor = if (state.d1Configured) Jade else InkSoft,
                 )
               }
               item {
                 EditorialBadge(
-                  text = if (state.r2Configured) "R2 MEDIA ✓" else "R2 MEDIA ✕",
-                  containerColor = if (state.r2Configured) JadeSoft else PaperDeep,
-                  contentColor = if (state.r2Configured) Jade else InkSoft,
+                  text = if (state.aiConfigured) "GEMINI AI ✓" else "GEMINI AI",
+                  containerColor = if (state.aiConfigured) JadeSoft else PaperDeep,
+                  contentColor = if (state.aiConfigured) Jade else InkSoft,
                 )
               }
             }
-
-            OutlinedTextField(
-              value = draftUrl,
-              onValueChange = { draftUrl = it },
-              label = { Text("Cloudflare Worker URL") },
-              singleLine = true,
-              modifier = Modifier.fillMaxWidth(),
-            )
-            Button(
-              onClick = { onUpdateApiUrl(draftUrl) },
-              colors = ButtonDefaults.buttonColors(containerColor = SumiInk),
-              shape = CircleShape,
-            ) { Text("Lưu URL & Kiểm tra kết nối", fontSize = 12.sp) }
-
-            Spacer(Modifier.height(2.dp))
 
             if (state.syncToken == null) {
               Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

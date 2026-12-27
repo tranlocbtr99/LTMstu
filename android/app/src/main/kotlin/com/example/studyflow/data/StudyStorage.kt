@@ -27,12 +27,14 @@ class StudyStorage(context: Context) {
     val raw = prefs.getString("state_json", null) ?: return null
     return try {
       val root = JSONObject(raw)
+      val rawApiUrl = root.optString("apiUrl", PRODUCTION_API_URL)
+      val cleanApiUrl = if (rawApiUrl.isBlank() || rawApiUrl.contains("10.0.2.2")) PRODUCTION_API_URL else rawApiUrl
       PersistedStudyData(
         courses = parseCourses(root.optJSONArray("courses")),
         slots = parseSlots(root.optJSONArray("slots")),
         lessons = parseLessons(root.optJSONArray("lessons")),
         examPack = parseExamPack(root.optJSONObject("examPack")),
-        apiUrl = root.optString("apiUrl", "http://10.0.2.2:8787"),
+        apiUrl = cleanApiUrl,
         targetGpa = root.optDouble("targetGpa", 3.4).toFloat(),
         totalCreditsGoal = root.optInt("totalCreditsGoal", 120),
         lastQuizScore = root.optInt("lastQuizScore", 0),

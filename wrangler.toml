@@ -8,11 +8,16 @@ directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
 
-# Uncomment after creating your D1 database (`npx wrangler d1 create studyflow-db`)
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "studyflow-db"
-# database_id = "REPLACE_WITH_YOUR_DATABASE_ID"
+[vars]
+LATEST_APK_VERSION = "2.1.0"
+LATEST_APK_VERSION_CODE = "2"
+LATEST_APK_URL = "https://github.com/tranlocbtr99/LTMstu/releases/download/v2.1.0/StudyFlow-v2.1.0.apk"
+LATEST_APK_NOTES = "StudyFlow v2.1.0 — Đại tu UI Editorial Ink-Wash × Liquid Glass (Haze), font Be Vietnam Pro, kết nối sẵn backend Cloudflare D1."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "studyflow-db"
+database_id = "8fb9301e-047e-4657-b023-d0d219e9ae49"
 
 # Uncomment after creating your R2 bucket (`npx wrangler r2 bucket create studyflow-media`)
 # [[r2_buckets]]

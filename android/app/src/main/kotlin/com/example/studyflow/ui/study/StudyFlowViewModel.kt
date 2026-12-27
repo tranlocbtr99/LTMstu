@@ -16,6 +16,7 @@ import com.example.studyflow.data.LessonRecord
 import com.example.studyflow.data.NavTab
 import com.example.studyflow.data.OtaUpdateInfo
 import com.example.studyflow.data.OtaUpdateManager
+import com.example.studyflow.data.PRODUCTION_API_URL
 import com.example.studyflow.data.PersistedStudyData
 import com.example.studyflow.data.QueueItemStatus
 import com.example.studyflow.data.ScheduleSlot
@@ -48,7 +49,7 @@ data class StudyUiState(
   val examPack: ExamPack = StudySeed.examPack,
   val selectedLessonId: String = StudySeed.lessons.firstOrNull()?.id ?: "",
   val recorderCourseId: String? = null,
-  val apiUrl: String = "http://10.0.2.2:8787",
+  val apiUrl: String = PRODUCTION_API_URL,
   val targetGpa: Float = 3.4f,
   val totalCreditsGoal: Int = 120,
   val lastQuizScore: Int = 0,

@@ -18,8 +18,10 @@ data class HealthResponse(
   val r2Configured: Boolean = false,
 )
 
+const val PRODUCTION_API_URL = "https://studyflow-v2.tranlocbtr99.workers.dev"
+
 class StudyApiClient(
-  var baseUrl: String = "http://10.0.2.2:8787",
+  var baseUrl: String = PRODUCTION_API_URL,
 ) {
   private fun normalizedBase(): String = baseUrl.trimEnd('/')
 
