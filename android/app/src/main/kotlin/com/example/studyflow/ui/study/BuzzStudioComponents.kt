@@ -2,12 +2,14 @@ package com.example.studyflow.ui.study
 
 import android.media.MediaPlayer
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,7 +21,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -40,10 +41,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.studyflow.R
 import com.example.studyflow.data.BilingualTranslation
 import com.example.studyflow.data.Course
 import com.example.studyflow.data.formatDuration
@@ -472,8 +476,22 @@ fun PomodoroFocusCard(
           horizontalArrangement = Arrangement.SpaceBetween,
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          EditorialBadge("POMODORO SÓNG TẬP TRUNG", JadeSoft, Jade)
+          EditorialBadge("POMODORO TẬP TRUNG", JadeSoft, Jade)
           EditorialBadge("CHUỖI $streakDays NGÀY", CinnabarSoft, Cinnabar)
+        }
+
+        Surface(
+          modifier = Modifier
+            .fillMaxWidth()
+            .height(92.dp),
+          shape = RoundedCornerShape(18.dp),
+        ) {
+          Image(
+            painter = painterResource(R.drawable.art_pomodoro_desk),
+            contentDescription = "Góc học tập tập trung",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+          )
         }
 
         if (courses.isNotEmpty()) {
@@ -557,7 +575,10 @@ fun PomodoroFocusCard(
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
               Button(
                 onClick = { isRunning = !isRunning },
-                colors = ButtonDefaults.buttonColors(containerColor = if (isRunning) Cinnabar else SumiInk),
+                colors = ButtonDefaults.buttonColors(
+                  containerColor = if (isRunning) Cinnabar else SumiInk,
+                  contentColor = if (isRunning) androidx.compose.ui.graphics.Color.White else Porcelain,
+                ),
                 shape = CircleShape,
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 modifier = Modifier.weight(1f),

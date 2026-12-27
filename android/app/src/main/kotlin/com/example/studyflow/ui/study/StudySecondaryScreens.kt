@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,9 +19,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -50,10 +53,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.studyflow.R
 import com.example.studyflow.data.grade10To4
 import com.example.studyflow.data.grade10ToLetter
 import com.example.studyflow.ui.theme.Cinnabar
@@ -157,9 +163,29 @@ fun ReviewScreen(
                 }
               }
             }
-            Text(state.examPack.title, style = MaterialTheme.typography.titleLarge)
-            if (state.examPack.overview.isNotBlank()) {
-              Text(state.examPack.overview, style = MaterialTheme.typography.bodySmall)
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(12.dp),
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Surface(
+                modifier = Modifier.size(68.dp),
+                shape = RoundedCornerShape(18.dp),
+                shadowElevation = 3.dp,
+              ) {
+                Image(
+                  painter = painterResource(R.drawable.art_flashcard_brain),
+                  contentDescription = "Ôn tập thông minh",
+                  contentScale = ContentScale.Crop,
+                  modifier = Modifier.fillMaxSize(),
+                )
+              }
+              Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(state.examPack.title, style = MaterialTheme.typography.titleLarge)
+                if (state.examPack.overview.isNotBlank()) {
+                  Text(state.examPack.overview, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                }
+              }
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -262,7 +288,7 @@ fun ReviewScreen(
                     showGenerator = false
                   },
                   enabled = !state.isProcessingAi,
-                  colors = ButtonDefaults.buttonColors(containerColor = SumiInk),
+                  colors = ButtonDefaults.buttonColors(containerColor = SumiInk, contentColor = Porcelain),
                   shape = CircleShape,
                 ) {
                   Text(if (state.isProcessingAi) "Đang tạo bằng Gemini..." else "Tạo bộ ôn thi AI")
@@ -317,44 +343,48 @@ fun ReviewScreen(
         when (activeMode) {
           ReviewMode.Flashcards -> {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-              Row(
+              LazyRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
               ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                item {
                   FilterChip(
                     selected = !onlyDue,
                     onClick = { onlyDue = false; cardCursor = 0; flipped = false },
-                    label = { Text("Tất cả (${allCards.size})", fontSize = 11.sp) },
+                    label = { Text("Tất cả (${allCards.size})", fontSize = 11.sp, maxLines = 1, softWrap = false) },
                     colors = FilterChipDefaults.filterChipColors(selectedContainerColor = SumiInk, selectedLabelColor = Porcelain),
                   )
+                }
+                item {
                   FilterChip(
                     selected = onlyDue,
                     onClick = { onlyDue = true; cardCursor = 0; flipped = false },
-                    label = { Text("Cần ôn (${dueIndices.size})", fontSize = 11.sp) },
+                    label = { Text("Cần ôn (${dueIndices.size})", fontSize = 11.sp, maxLines = 1, softWrap = false) },
                     colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Cinnabar, selectedLabelColor = Porcelain),
                   )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                  if (allCards.isNotEmpty()) {
+                if (allCards.isNotEmpty()) {
+                  item {
                     TextButton(
                       onClick = onExportAnkiCsv,
-                      contentPadding = PaddingValues(horizontal = 6.dp),
+                      contentPadding = PaddingValues(horizontal = 8.dp),
                     ) {
-                      Text("Anki CSV", fontSize = 11.sp, color = SumiInk, fontWeight = FontWeight.SemiBold)
+                      Text("Anki CSV", fontSize = 11.sp, color = SumiInk, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                     }
                   }
-                  if (dueIndices.isEmpty() && allCards.isNotEmpty()) {
+                }
+                if (dueIndices.isEmpty() && allCards.isNotEmpty()) {
+                  item {
                     TextButton(
                       onClick = {
                         onResetFlashcards()
                         cardCursor = 0
                         flipped = false
                       },
-                      contentPadding = PaddingValues(horizontal = 6.dp),
+                      contentPadding = PaddingValues(horizontal = 8.dp),
                     ) {
-                      Text("Ôn sớm lại", fontSize = 11.sp, color = Jade)
+                      Text("Ôn sớm lại", fontSize = 11.sp, color = Jade, maxLines = 1, softWrap = false)
                     }
                   }
                 }
@@ -545,7 +575,7 @@ fun ReviewScreen(
                         userDraftAnswer = ""
                         quizFinished = false
                       },
-                      colors = ButtonDefaults.buttonColors(containerColor = SumiInk),
+                      colors = ButtonDefaults.buttonColors(containerColor = SumiInk, contentColor = Porcelain),
                       shape = CircleShape,
                     ) {
                       Text("Làm lại bài kiểm tra")
@@ -622,7 +652,7 @@ fun ReviewScreen(
                       if (!answerRevealed) {
                         Button(
                           onClick = { answerRevealed = true },
-                          colors = ButtonDefaults.buttonColors(containerColor = SumiInk),
+                          colors = ButtonDefaults.buttonColors(containerColor = SumiInk, contentColor = Porcelain),
                           shape = CircleShape,
                         ) {
                           Text("Kiểm tra đáp án", fontSize = 12.sp)
@@ -810,7 +840,7 @@ fun GpaScreen(
     state.courses.map { c ->
       runningCred += c.credits
       runningSum += grade10To4(c.grade10) * c.credits
-      runningSum / runningCred
+      if (runningCred > 0) runningSum / runningCred else 0f
     }
   }
 
@@ -833,19 +863,37 @@ fun GpaScreen(
               horizontalArrangement = Arrangement.SpaceBetween,
               verticalAlignment = Alignment.CenterVertically,
             ) {
-              Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                EditorialBadge("HOẠCH ĐỊNH NGƯỢC GPA", JadeSoft, Jade)
-                Text("Học lực $rank", style = MaterialTheme.typography.headlineMedium)
-                Text(
-                  "$totalCredits / ${state.totalCreditsGoal} tín chỉ đã tích luỹ",
-                  style = MaterialTheme.typography.bodySmall,
-                )
+              Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+              ) {
+                Surface(
+                  modifier = Modifier.size(64.dp),
+                  shape = RoundedCornerShape(18.dp),
+                  shadowElevation = 3.dp,
+                ) {
+                  Image(
+                    painter = painterResource(R.drawable.art_gpa_trophy),
+                    contentDescription = "Mục tiêu học bổng GPA",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                  )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                  EditorialBadge("HOẠCH ĐỊNH GPA", JadeSoft, Jade)
+                  Text("Học lực $rank", style = MaterialTheme.typography.titleLarge)
+                  Text(
+                    "$totalCredits / ${state.totalCreditsGoal} TC",
+                    style = MaterialTheme.typography.bodySmall,
+                  )
+                }
               }
               AnimatedGpaRing(
                 gpa4 = gpa4,
                 targetGpa = state.targetGpa,
                 rank = rank,
-                size = 116.dp,
+                size = 108.dp,
               )
             }
 

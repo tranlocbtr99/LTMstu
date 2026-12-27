@@ -249,7 +249,7 @@ export function normalizePulledState(raw: unknown, fallback: StudyAppState): Stu
             id: String(s.id ?? `slot-${idx}`),
             courseId: s.courseId ? String(s.courseId) : undefined,
             courseName: String(s.courseName ?? "Buổi học"),
-            dayOfWeek: Number(s.dayOfWeek ?? 2) || 2,
+            dayOfWeek: Math.min(8, Math.max(2, Number(s.dayOfWeek ?? 2) || 2)),
             startTime: String(s.startTime ?? "07:30"),
             endTime: String(s.endTime ?? "09:50"),
             room: String(s.room ?? ""),

@@ -20,13 +20,16 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -172,9 +175,31 @@ fun StudyFlowApp(vm: StudyFlowViewModel = viewModel()) {
           }
         }
 
+        // Silent startup OTA update check after policy acceptance
+        LaunchedEffect(state.hasAcceptedPolicy) {
+          if (state.hasAcceptedPolicy) {
+            vm.checkOtaSilently(context)
+          }
+        }
+
+        val pendingOta = state.otaInfo
+        if (pendingOta != null && pendingOta.isUpdateAvailable && !state.otaDialogDismissed) {
+          AutoOtaUpdateDialog(
+            otaInfo = pendingOta,
+            downloading = state.otaDownloading,
+            progressPercent = state.otaProgressPercent,
+            onDismiss = vm::dismissOtaDialog,
+            onUpdateNow = { vm.downloadAndInstallOta(context) },
+          )
+        }
+
         Scaffold(
           containerColor = Paper,
-          snackbarHost = { SnackbarHost(snackbarHostState) },
+          snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState) { data ->
+              EditorialFloatingSnackbar(data)
+            }
+          },
           bottomBar = {
             FloatingPillNavBar(
               currentTab = state.tab,
@@ -189,18 +214,13 @@ fun StudyFlowApp(vm: StudyFlowViewModel = viewModel()) {
               .fillMaxSize()
               .hazeSource(state = hazeState),
           ) {
-            // Living animated organic ink-aurora wash so Haze Liquid Glass blurs rich color
-            LivingInkAuroraBackdrop(
-              modifier = Modifier.fillMaxSize(),
-            )
-
             Column(
               modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
                 .padding(bottom = innerPadding.calculateBottomPadding()),
             ) {
-              // Editorial Top Header (Clean, modern, zero dev-URL clutter)
+              // Editorial Top Header with Official StudyFlow App Logo
               Row(
                 modifier = Modifier
                   .fillMaxWidth()
@@ -212,22 +232,16 @@ fun StudyFlowApp(vm: StudyFlowViewModel = viewModel()) {
                   verticalAlignment = Alignment.CenterVertically,
                   horizontalArrangement = Arrangement.spacedBy(11.dp),
                 ) {
-                  Box(
-                    modifier = Modifier
-                      .size(40.dp)
-                      .clip(RoundedCornerShape(14.dp))
-                      .background(
-                        Brush.linearGradient(
-                          listOf(SumiInk, Color(0xFF2D3945)),
-                        ),
-                      ),
-                    contentAlignment = Alignment.Center,
+                  Surface(
+                    modifier = Modifier.size(40.dp),
+                    shape = RoundedCornerShape(13.dp),
+                    shadowElevation = 3.dp,
                   ) {
-                    Text(
-                      "S",
-                      color = Paper,
-                      fontWeight = FontWeight.Bold,
-                      fontSize = 19.sp,
+                    Image(
+                      painter = painterResource(R.drawable.ic_studyflow_logo),
+                      contentDescription = "StudyFlow Logo",
+                      contentScale = ContentScale.Crop,
+                      modifier = Modifier.fillMaxSize(),
                     )
                   }
                   Column {
@@ -382,7 +396,6 @@ fun StudyFlowApp(vm: StudyFlowViewModel = viewModel()) {
                   NavTab.Settings -> SettingsScreen(
                     state = state,
                     onSelectThemeMode = vm::setThemeMode,
-                    onUpdateApiUrl = vm::updateApiUrl,
                     onLoginSync = vm::loginSync,
                     onRegisterSync = vm::registerSync,
                     onPushSync = vm::pushToCloud,
@@ -456,6 +469,7 @@ private fun FloatingPillNavBar(
       modifier = Modifier
         .fillMaxWidth()
         .clip(RoundedCornerShape(28.dp))
+        .border(1.dp, Hairline, RoundedCornerShape(28.dp))
         .hazeEffect(
           state = hazeState,
           style = HazeMaterials.ultraThin(),
@@ -892,7 +906,7 @@ private fun OverviewScreen(
             Button(
               onClick = { onGenerateStudyPlan(dailyHours) },
               enabled = !state.isGeneratingPlan && state.courses.isNotEmpty(),
-              colors = ButtonDefaults.buttonColors(containerColor = SumiInk),
+              colors = ButtonDefaults.buttonColors(containerColor = SumiInk, contentColor = Porcelain),
               shape = CircleShape,
             ) {
               Text(
@@ -982,6 +996,7 @@ private fun TimetableScreen(
   )
   val todayDow = todayVietnameseDayOfWeek()
 
+  var selectedDay by remember { mutableIntStateOf(todayDow) }
   var showAdd by remember { mutableStateOf(false) }
   var editingSlotId by remember { mutableStateOf<String?>(null) }
 
@@ -1122,9 +1137,6 @@ private fun TimetableScreen(
 
     // Interactive 1-Line Day Selector Strip (T2..CN) + Visual Vertical Timeline Rail
     item {
-      var selectedDay by remember { mutableIntStateOf(todayDow) }
-      val selectedSlots = state.slots.filter { it.dayOfWeek == selectedDay }.sortedBy { it.startTime }
-
       Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // Horizontal 1-line Day Strip
         Surface(
@@ -1177,7 +1189,7 @@ private fun TimetableScreen(
                     .clip(CircleShape)
                     .background(
                       when {
-                        count > 0 && active -> Color(0xFFFFB4A2)
+                        count > 0 && active -> Cinnabar
                         count > 0 -> Jade
                         else -> Color.Transparent
                       },
@@ -1275,11 +1287,11 @@ private fun TimetableScreen(
                     color = Porcelain,
                     shadowElevation = 3.dp,
                   ) {
-                    Row(modifier = Modifier.fillMaxWidth()) {
+                    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                       Box(
                         modifier = Modifier
                           .width(5.dp)
-                          .height(84.dp)
+                          .fillMaxHeight()
                           .background(accent),
                       )
                       Row(
@@ -1436,25 +1448,50 @@ private fun CoursesScreen(
     item {
       StaggeredReveal(0) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Môn học & Ghi chú AI", style = MaterialTheme.typography.headlineMedium)
-            Row {
-              TextButton(onClick = {
-                if (showCourseForm) {
-                  showCourseForm = false
-                  resetCourseForm()
-                } else {
-                  resetCourseForm()
-                  showCourseForm = true
-                }
-              }) {
-                Text(if (showCourseForm) "Đóng" else "+ Môn", color = Jade, fontWeight = FontWeight.SemiBold)
+          Text(
+            "Môn học & Ghi chú AI",
+            style = MaterialTheme.typography.headlineMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+          LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+              OutlinedButton(
+                onClick = {
+                  if (showCourseForm) {
+                    showCourseForm = false
+                    resetCourseForm()
+                  } else {
+                    resetCourseForm()
+                    showCourseForm = true
+                  }
+                },
+                border = BorderStroke(1.dp, Jade),
+                shape = CircleShape,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+              ) {
+                Text(if (showCourseForm) "Đóng" else "+ Môn", color = Jade, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
               }
-              TextButton(onClick = { pdfIngestLauncher.launch("application/pdf") }, enabled = !state.isProcessingAi) {
-                Text("+ PDF", color = SumiInk, fontWeight = FontWeight.SemiBold)
+            }
+            item {
+              OutlinedButton(
+                onClick = { pdfIngestLauncher.launch("application/pdf") },
+                enabled = !state.isProcessingAi,
+                border = BorderStroke(1.dp, Hairline),
+                shape = CircleShape,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+              ) {
+                Text("+ PDF", color = SumiInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
               }
-              TextButton(onClick = { onOpenRecorder(selectedCourseFilterId) }) {
-                Text("+ Ghi", color = Cinnabar, fontWeight = FontWeight.SemiBold)
+            }
+            item {
+              Button(
+                onClick = { onOpenRecorder(selectedCourseFilterId) },
+                colors = ButtonDefaults.buttonColors(containerColor = Cinnabar, contentColor = Color.White),
+                shape = CircleShape,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+              ) {
+                Text("+ Ghi âm", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
               }
             }
           }
@@ -1583,8 +1620,7 @@ private fun CoursesScreen(
                 Box(
                   modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(Color.Transparent),
+                    .border(2.dp, Jade, RoundedCornerShape(24.dp)),
                 )
               }
               Column(
@@ -1651,71 +1687,49 @@ private fun CoursesScreen(
       }
     }
 
-    // Course Cards List (Full CRUD + live examDate countdown)
-    item {
-      Text("QUẢN LÝ NHANH MÔN HỌC", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
-    }
-
-    items(state.courses, key = { it.id }) { course ->
-      val dLeft = course.daysLeft
-      val isFiltered = selectedCourseFilterId == course.id
-      val countdownBadge = when {
-        dLeft == null -> null
-        dLeft < 0 -> "Đã thi"
-        dLeft == 0 -> "Thi hôm nay!"
-        else -> "Còn $dLeft ngày"
-      }
-      Surface(
-        modifier = Modifier
-          .fillMaxWidth()
-          .tactilePressScale {
-            selectedCourseFilterId = if (isFiltered) null else course.id
-          },
-        shape = RoundedCornerShape(20.dp),
-        color = if (isFiltered) JadeSoft.copy(alpha = 0.55f) else Porcelain,
-        border = BorderStroke(if (isFiltered) 1.5.dp else 1.dp, if (isFiltered) Jade else Hairline),
-      ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-          Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-              EditorialBadge("${course.code} · ${course.credits} TC", PaperDeep, SumiInk)
-              if (countdownBadge != null) {
-                EditorialBadge(
-                  text = countdownBadge,
-                  containerColor = if ((dLeft ?: 99) in 0..7) CinnabarSoft else GoldSoft,
-                  contentColor = if ((dLeft ?: 99) in 0..7) Cinnabar else GoldOchre,
+    // Compact Action Bar for the active/selected course (replaces redundant vertical course list)
+    val focusedCourse = state.courses.find { it.id == selectedCourseFilterId } ?: state.courses.firstOrNull()
+    focusedCourse?.let { course ->
+      item {
+        val dLeft = course.daysLeft
+        val examLabel = when {
+          dLeft == null -> "Chưa đặt ngày thi"
+          dLeft < 0 -> "Đã thi (${course.examDate})"
+          dLeft == 0 -> "Thi hôm nay! (${course.examDate})"
+          else -> "Còn $dLeft ngày · ${course.examDate}"
+        }
+        Surface(
+          modifier = Modifier.fillMaxWidth(),
+          shape = RoundedCornerShape(20.dp),
+          color = Porcelain,
+          border = BorderStroke(1.dp, if (selectedCourseFilterId == course.id) Jade else Hairline),
+        ) {
+          Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+              Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                  "${course.code} · ${course.name}",
+                  style = MaterialTheme.typography.titleMedium,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                  "$examLabel · Điểm: ${"%.1f".format(course.grade10)} (${grade10ToLetter(course.grade10)})",
+                  style = MaterialTheme.typography.bodySmall,
+                  color = InkSoft,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
                 )
               }
             }
-            Text(
-              "%.1f (${grade10ToLetter(course.grade10)})".format(course.grade10),
-              fontFamily = FontFamily.Monospace,
-              fontSize = 12.sp,
-              fontWeight = FontWeight.SemiBold,
-              color = Jade,
-            )
-          }
-
-          Text(course.name, style = MaterialTheme.typography.titleMedium)
-
-          Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-              Text(
-                listOf(course.lecturer, course.room).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { "Chưa cập nhật giảng viên" },
-                style = MaterialTheme.typography.bodySmall,
-              )
-              if (!course.examDate.isNullOrBlank()) {
-                Text("Ngày thi: ${course.examDate}", style = MaterialTheme.typography.labelSmall, color = Cinnabar)
-              }
-            }
-            Row {
-              TextButton(
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+              OutlinedButton(
                 onClick = { onOpenRecorder(course.id) },
-                contentPadding = PaddingValues(horizontal = 6.dp),
-              ) {
-                Text("Ghi", fontSize = 11.sp, color = Cinnabar, fontWeight = FontWeight.SemiBold)
-              }
-              TextButton(
+                border = BorderStroke(1.dp, Cinnabar),
+                shape = CircleShape,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+              ) { Text("Ghi", fontSize = 11.sp, color = Cinnabar, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }
+              OutlinedButton(
                 onClick = {
                   editingCourseId = course.id
                   cCode = course.code
@@ -1726,16 +1740,16 @@ private fun CoursesScreen(
                   cExamDate = course.examDate ?: ""
                   showCourseForm = true
                 },
-                contentPadding = PaddingValues(horizontal = 6.dp),
-              ) {
-                Text("Sửa", fontSize = 11.sp, color = Jade, fontWeight = FontWeight.SemiBold)
-              }
-              TextButton(
+                border = BorderStroke(1.dp, Jade),
+                shape = CircleShape,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+              ) { Text("Sửa", fontSize = 11.sp, color = Jade, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }
+              OutlinedButton(
                 onClick = { onDeleteCourse(course.id) },
-                contentPadding = PaddingValues(horizontal = 6.dp),
-              ) {
-                Text("Xoá", fontSize = 11.sp, color = InkSoft)
-              }
+                border = BorderStroke(1.dp, Hairline),
+                shape = CircleShape,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+              ) { Text("Xoá", fontSize = 11.sp, color = InkSoft, maxLines = 1, softWrap = false) }
             }
           }
         }
@@ -1813,9 +1827,9 @@ private fun CoursesScreen(
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                   Text("TRÍCH ĐOẠN TRỌNG TÂM THI (CHẠM ĐỂ TUA)", style = MaterialTheme.typography.labelSmall, color = Cinnabar)
                   lesson.structuredNote.examFocusClips.forEach { clip ->
-                    Text(
-                      "▶ [${clip.timestamp}] ${clip.summary}",
-                      style = MaterialTheme.typography.bodyMedium,
+                    HighlighterCallout(
+                      timestamp = clip.timestamp,
+                      summary = clip.summary,
                       modifier = Modifier.clickable {
                         seekRequest = parseTimestampToSeconds(clip.timestamp) to System.currentTimeMillis()
                       },
@@ -1968,8 +1982,27 @@ private fun CoursesScreen(
         border = BorderStroke(1.dp, Jade.copy(alpha = 0.45f)),
       ) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          EditorialBadge("GIA SƯ SOCRATIC AI · BÁM SÁT BÀI GIẢNG", JadeSoft, Jade)
-          Text("Hỏi đáp trực tiếp có trích dẫn mốc giờ", style = MaterialTheme.typography.titleLarge)
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+          ) {
+            Surface(
+              modifier = Modifier.size(54.dp),
+              shape = RoundedCornerShape(16.dp),
+              shadowElevation = 3.dp,
+            ) {
+              Image(
+                painter = painterResource(R.drawable.art_tutor_owl),
+                contentDescription = "Gia sư Cú thông thái AI",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+              )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+              EditorialBadge("GIA SƯ SOCRATIC AI", JadeSoft, Jade)
+              Text("Hỏi đáp bám sát bài giảng", style = MaterialTheme.typography.titleMedium)
+            }
+          }
           LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             items(state.courses, key = { it.id }) { c ->
               FilterChip(

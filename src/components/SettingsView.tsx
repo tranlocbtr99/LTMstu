@@ -499,7 +499,7 @@ export function SettingsView({
             <div className="mt-4 space-y-3">
               <div className="flex items-baseline justify-between rounded-2xl border hairline bg-paper/65 px-4 py-3">
                 <span className="text-xs font-medium text-ink-soft">Phiên bản Web hiện tại</span>
-                <span className="font-mono text-sm font-semibold text-ink">v2.0.0</span>
+                <span className="font-mono text-sm font-semibold text-ink">v2.1.2</span>
               </div>
 
               {otaRelease ? (
@@ -701,8 +701,7 @@ export function SettingsView({
         </section>
 
         {/* (f) Ủng hộ tác giả */}
-        <section className="porcelain relative overflow-hidden rounded-3xl p-6 lg:col-span-12">
-          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-cinnabar/10 blur-3xl" />
+        <section className="porcelain rounded-3xl p-6 lg:col-span-12">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-cinnabar-soft text-cinnabar">

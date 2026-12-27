@@ -493,60 +493,6 @@ app.post("/api/ai/translate-lesson", async (c) => {
   }
 });
 
-// ---- Next-Wave Feature 1: Direct PDF Slide & Handout Ingestion ----
-app.post("/api/ai/ingest-pdf", async (c) => {
-  try {
-    const formData = await c.req.formData();
-    const pdf = formData.get("pdf");
-    const courseId = String(formData.get("courseId") ?? "general");
-    const courseName = String(formData.get("courseName") ?? "Môn học");
-    const titleRaw = formData.get("title");
-    const title = titleRaw ? String(titleRaw).trim() : undefined;
-
-    if (!(pdf instanceof File)) {
-      return c.json({ error: "Thiếu tệp PDF bài giảng (trường pdf)." }, 400);
-    }
-    const maxBytes = 15 * 1024 * 1024;
-    if (pdf.size > maxBytes) {
-      return c.json({ error: "Tệp PDF vượt giới hạn 15MB." }, 413);
-    }
-
-    const pdfBase64 = arrayBufferToBase64(await pdf.arrayBuffer());
-    const { structuredNote, summaryText } = await ingestPdfToLessonNotes(c.env, {
-      courseName,
-      title: title || pdf.name.replace(/\.pdf$/i, ""),
-      pdfBase64,
-    });
-
-    const lessonId = `lesson-pdf-${Date.now()}`;
-    if (c.env.DB) {
-      try {
-        await c.env.DB.prepare(
-          `INSERT INTO lessons (id, course_id, title, audio_key, mode, transcript, structured_note_json, exam_focus_markers_json)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        )
-          .bind(
-            lessonId,
-            courseId,
-            structuredNote.title,
-            null,
-            "vocab",
-            summaryText,
-            JSON.stringify(structuredNote),
-            "[]",
-          )
-          .run();
-      } catch (dbErr) {
-        console.warn("[StudyFlow D1] Skipped PDF lessons table insert:", dbErr);
-      }
-    }
-
-    return c.json({ lessonId, structuredNote, summaryText });
-  } catch (error) {
-    return handleAiError(c, error);
-  }
-});
-
 app.post("/api/ai/ocr-timetable", async (c) => {
   try {
     const formData = await c.req.formData();
@@ -616,60 +562,6 @@ app.post("/api/ai/ask-course", async (c) => {
   }
 });
 
-// ---- Next-Wave Feature 1: Direct PDF Slide & Handout Ingestion ----
-app.post("/api/ai/ingest-pdf", async (c) => {
-  try {
-    const formData = await c.req.formData();
-    const pdf = formData.get("pdf");
-    const courseId = String(formData.get("courseId") ?? "general");
-    const courseName = String(formData.get("courseName") ?? "Môn học");
-    const titleRaw = formData.get("title");
-    const title = titleRaw ? String(titleRaw).trim() : undefined;
-
-    if (!(pdf instanceof File)) {
-      return c.json({ error: "Thiếu tệp PDF bài giảng (trường pdf)." }, 400);
-    }
-    const maxBytes = 15 * 1024 * 1024;
-    if (pdf.size > maxBytes) {
-      return c.json({ error: "Tệp PDF vượt giới hạn 15MB." }, 413);
-    }
-
-    const pdfBase64 = arrayBufferToBase64(await pdf.arrayBuffer());
-    const { structuredNote, summaryText } = await ingestPdfToLessonNotes(c.env, {
-      courseName,
-      title: title || pdf.name.replace(/\.pdf$/i, ""),
-      pdfBase64,
-    });
-
-    const lessonId = `lesson-pdf-${Date.now()}`;
-    if (c.env.DB) {
-      try {
-        await c.env.DB.prepare(
-          `INSERT INTO lessons (id, course_id, title, audio_key, mode, transcript, structured_note_json, exam_focus_markers_json)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        )
-          .bind(
-            lessonId,
-            courseId,
-            structuredNote.title,
-            null,
-            "vocab",
-            summaryText,
-            JSON.stringify(structuredNote),
-            "[]",
-          )
-          .run();
-      } catch (dbErr) {
-        console.warn("[StudyFlow D1] Skipped PDF lessons table insert:", dbErr);
-      }
-    }
-
-    return c.json({ lessonId, structuredNote, summaryText });
-  } catch (error) {
-    return handleAiError(c, error);
-  }
-});
-
 app.post("/api/ai/remediate-mistake", async (c) => {
   try {
     const body = await c.req.json<{
@@ -691,60 +583,6 @@ app.post("/api/ai/remediate-mistake", async (c) => {
     });
 
     return c.json(result);
-  } catch (error) {
-    return handleAiError(c, error);
-  }
-});
-
-// ---- Next-Wave Feature 1: Direct PDF Slide & Handout Ingestion ----
-app.post("/api/ai/ingest-pdf", async (c) => {
-  try {
-    const formData = await c.req.formData();
-    const pdf = formData.get("pdf");
-    const courseId = String(formData.get("courseId") ?? "general");
-    const courseName = String(formData.get("courseName") ?? "Môn học");
-    const titleRaw = formData.get("title");
-    const title = titleRaw ? String(titleRaw).trim() : undefined;
-
-    if (!(pdf instanceof File)) {
-      return c.json({ error: "Thiếu tệp PDF bài giảng (trường pdf)." }, 400);
-    }
-    const maxBytes = 15 * 1024 * 1024;
-    if (pdf.size > maxBytes) {
-      return c.json({ error: "Tệp PDF vượt giới hạn 15MB." }, 413);
-    }
-
-    const pdfBase64 = arrayBufferToBase64(await pdf.arrayBuffer());
-    const { structuredNote, summaryText } = await ingestPdfToLessonNotes(c.env, {
-      courseName,
-      title: title || pdf.name.replace(/\.pdf$/i, ""),
-      pdfBase64,
-    });
-
-    const lessonId = `lesson-pdf-${Date.now()}`;
-    if (c.env.DB) {
-      try {
-        await c.env.DB.prepare(
-          `INSERT INTO lessons (id, course_id, title, audio_key, mode, transcript, structured_note_json, exam_focus_markers_json)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        )
-          .bind(
-            lessonId,
-            courseId,
-            structuredNote.title,
-            null,
-            "vocab",
-            summaryText,
-            JSON.stringify(structuredNote),
-            "[]",
-          )
-          .run();
-      } catch (dbErr) {
-        console.warn("[StudyFlow D1] Skipped PDF lessons table insert:", dbErr);
-      }
-    }
-
-    return c.json({ lessonId, structuredNote, summaryText });
   } catch (error) {
     return handleAiError(c, error);
   }

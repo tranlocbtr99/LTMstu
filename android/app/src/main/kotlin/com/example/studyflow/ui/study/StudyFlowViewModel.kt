@@ -75,6 +75,7 @@ data class StudyUiState(
   val otaDownloading: Boolean = false,
   val otaProgressPercent: Int = 0,
   val otaReadyFile: File? = null,
+  val otaDialogDismissed: Boolean = false,
   // 5 New Features state
   val tutorHistory: List<TutorResponse> = emptyList(),
   val isTutorThinking: Boolean = false,
@@ -1235,6 +1236,22 @@ class StudyFlowViewModel(application: Application) : AndroidViewModel(applicatio
   }
 
   // ---- In-App OTA Update ----
+  fun dismissOtaDialog() {
+    _state.update { it.copy(otaDialogDismissed = true) }
+  }
+
+  fun checkOtaSilently(context: Context) {
+    if (_state.value.otaChecking || _state.value.otaInfo != null) return
+    viewModelScope.launch {
+      try {
+        val info = OtaUpdateManager.checkLatestUpdate(_state.value.apiUrl, context)
+        _state.update { it.copy(otaInfo = info) }
+      } catch (_: Exception) {
+        // Silent background check; never spam errors on offline startup
+      }
+    }
+  }
+
   fun checkOtaUpdate(context: Context) {
     viewModelScope.launch {
       _state.update { it.copy(otaChecking = true) }

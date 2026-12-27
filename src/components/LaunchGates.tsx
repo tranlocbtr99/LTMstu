@@ -9,7 +9,10 @@ import {
   ChevronUp,
   ArrowRight,
   Lock,
+  Download,
+  X,
 } from "lucide-react";
+import type { OtaReleaseInfo } from "../types";
 
 export const PRIVACY_POLICY_SECTIONS = [
   {
@@ -54,18 +57,14 @@ export function StartupSplash({ onComplete }: StartupSplashProps) {
       transition={{ duration: 0.35, ease: "easeOut" }}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-paper px-6 text-center"
     >
-      {/* Subtle ink-wash radial halos */}
-      <div className="pointer-events-none absolute -left-20 top-1/4 h-72 w-72 rounded-full bg-cinnabar/12 blur-3xl" />
-      <div className="pointer-events-none absolute -right-20 bottom-1/4 h-72 w-72 rounded-full bg-jade/12 blur-3xl" />
-
-      <motion.div
-        initial={{ scale: 0.78, opacity: 0, rotate: -6 }}
-        animate={{ scale: 1, opacity: 1, rotate: 0 }}
+      <motion.img
+        src="/art/ic_studyflow_logo.jpg"
+        alt="StudyFlow Logo"
+        initial={{ scale: 0.82, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
         transition={{ type: "spring", stiffness: 260, damping: 20 }}
-        className="ink-seal flex h-20 w-20 items-center justify-center rounded-3xl font-serif text-4xl font-bold text-[#F6F3EC]"
-      >
-        S
-      </motion.div>
+        className="h-24 w-24 rounded-3xl border hairline object-cover shadow-lg"
+      />
 
       <motion.h1
         initial={{ opacity: 0, y: 12 }}
@@ -85,7 +84,7 @@ export function StartupSplash({ onComplete }: StartupSplashProps) {
         Không gian Học tập & Ghi âm AI
       </motion.p>
 
-      {/* Subtle ink-brush progress bar */}
+      {/* Clean ink-brush progress bar */}
       <div className="mt-8 h-1.5 w-48 overflow-hidden rounded-full bg-paper-deep">
         <motion.div
           className="h-full rounded-full bg-gradient-to-r from-cinnabar via-ink to-jade"
@@ -121,123 +120,232 @@ export function PrivacyConsentGate({ onAccept }: PrivacyConsentGateProps) {
         initial={{ opacity: 0, y: 20, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ type: "spring", stiffness: 280, damping: 28 }}
-        className="porcelain-solid my-auto w-full max-w-2xl rounded-4xl p-6 sm:p-8"
+        className="porcelain-solid my-auto w-full max-w-2xl overflow-hidden rounded-4xl"
       >
-        {/* Header */}
-        <div className="flex items-center gap-3.5">
-          <div className="ink-seal flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl font-serif text-2xl font-bold text-[#F6F3EC]">
-            S
-          </div>
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-cinnabar">
-              Chào mừng đến với StudyFlow v2
-            </p>
-            <h2 className="font-serif text-2xl font-semibold text-ink sm:text-3xl">
-              Chính sách & Quyền riêng tư
-            </h2>
-          </div>
-        </div>
-
-        <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-          Trước khi bắt đầu sử dụng không gian học tập AI, vui lòng xem nhanh cách StudyFlow v2 bảo
-          vệ dữ liệu và quyền riêng tư của bạn:
-        </p>
-
-        {/* 4 Summary Pillars */}
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          {[
-            {
-              icon: Lock,
-              color: "bg-jade-soft text-jade",
-              title: "Lưu trữ offline-first",
-              desc: "Dữ liệu học tập lưu cục bộ ngay trên thiết bị của bạn.",
-            },
-            {
-              icon: Database,
-              color: "bg-paper-deep text-ink",
-              title: "Cloud D1 tuỳ chọn",
-              desc: "Chỉ đồng bộ lên Cloudflare D1 khi bạn đăng nhập tài khoản.",
-            },
-            {
-              icon: Sparkles,
-              color: "bg-cinnabar-soft text-cinnabar",
-              title: "Gemini AI theo yêu cầu",
-              desc: "Âm thanh & ảnh chỉ gửi khi bạn chủ động bấm xử lý AI.",
-            },
-            {
-              icon: EyeOff,
-              color: "bg-jade-soft text-jade",
-              title: "Không quảng cáo & tracking",
-              desc: "Tuyệt đối không theo dõi hay chia sẻ dữ liệu cho bên thứ ba.",
-            },
-          ].map(({ icon: Icon, color, title, desc }) => (
-            <div key={title} className="rounded-2xl border hairline bg-paper/70 p-3.5">
-              <div className="flex items-center gap-2">
-                <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${color}`}>
-                  <Icon className="h-4 w-4" />
-                </span>
-                <p className="text-xs font-semibold text-ink">{title}</p>
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-ink-soft">{desc}</p>
+        {/* Editorial Welcome Artwork Banner */}
+        <div className="relative h-36 w-full overflow-hidden border-b hairline sm:h-44">
+          <img
+            src="/art/art_onboarding_welcome.jpg"
+            alt="Chào mừng đến với StudyFlow v2"
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent" />
+          <div className="absolute bottom-4 left-6 flex items-center gap-3">
+            <img
+              src="/art/ic_studyflow_logo.jpg"
+              alt="StudyFlow"
+              className="h-11 w-11 rounded-2xl border border-white/30 object-cover shadow-md"
+            />
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/85">
+                Chào mừng đến với StudyFlow v2.1.2
+              </p>
+              <h2 className="font-serif text-xl font-semibold text-white sm:text-2xl">
+                Chính sách & Quyền riêng tư
+              </h2>
             </div>
-          ))}
+          </div>
         </div>
 
-        {/* Expandable Full Policy & Copyright */}
-        <div className="mt-4 rounded-2xl border hairline bg-paper/55">
+        <div className="p-6 sm:p-8">
+          <p className="text-sm leading-relaxed text-ink-soft">
+            Trước khi bắt đầu sử dụng không gian học tập AI, vui lòng xem nhanh cách StudyFlow v2
+            bảo vệ dữ liệu và quyền riêng tư của bạn:
+          </p>
+
+          {/* 4 Summary Pillars */}
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {[
+              {
+                icon: Lock,
+                color: "bg-jade-soft text-jade",
+                title: "Lưu trữ offline-first",
+                desc: "Dữ liệu học tập lưu cục bộ ngay trên thiết bị của bạn.",
+              },
+              {
+                icon: Database,
+                color: "bg-paper-deep text-ink",
+                title: "Cloud D1 tuỳ chọn",
+                desc: "Chỉ đồng bộ lên Cloudflare D1 khi bạn đăng nhập tài khoản.",
+              },
+              {
+                icon: Sparkles,
+                color: "bg-cinnabar-soft text-cinnabar",
+                title: "Gemini AI theo yêu cầu",
+                desc: "Âm thanh & ảnh chỉ gửi khi bạn chủ động bấm xử lý AI.",
+              },
+              {
+                icon: EyeOff,
+                color: "bg-jade-soft text-jade",
+                title: "Không quảng cáo & tracking",
+                desc: "Tuyệt đối không theo dõi hay chia sẻ dữ liệu cho bên thứ ba.",
+              },
+            ].map(({ icon: Icon, color, title, desc }) => (
+              <div key={title} className="rounded-2xl border hairline bg-paper/70 p-3.5">
+                <div className="flex items-center gap-2">
+                  <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${color}`}>
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <p className="text-xs font-semibold text-ink">{title}</p>
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-ink-soft">{desc}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Expandable Full Policy & Copyright */}
+          <div className="mt-4 rounded-2xl border hairline bg-paper/55">
+            <button
+              type="button"
+              onClick={() => setShowFullPolicy((s) => !s)}
+              className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold text-ink transition hover:bg-paper/90"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-jade" />
+                Đọc toàn văn Chính sách quyền riêng tư & Điều khoản bản quyền
+              </span>
+              {showFullPolicy ? (
+                <ChevronUp className="h-4 w-4 text-ink-soft" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-ink-soft" />
+              )}
+            </button>
+
+            {showFullPolicy && (
+              <div className="max-h-48 space-y-3 overflow-y-auto border-t hairline px-4 py-3.5 text-xs leading-relaxed text-ink-soft">
+                {PRIVACY_POLICY_SECTIONS.map((sec) => (
+                  <div key={sec.title}>
+                    <p className="font-semibold text-ink">{sec.title}</p>
+                    <p className="mt-0.5">{sec.body}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Mandatory Consent Checkbox */}
+          <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-2xl border border-cinnabar/25 bg-cinnabar-soft/45 p-3.5">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#C2412D]"
+            />
+            <span className="text-xs font-medium leading-relaxed text-ink">
+              Tôi đã đọc và đồng ý với{" "}
+              <strong>Chính sách bảo mật & Quyền riêng tư</strong> của StudyFlow v2.
+            </span>
+          </label>
+
+          {/* Primary CTA — disabled until checked */}
+          <motion.button
+            whileTap={agreed ? { scale: 0.98 } : undefined}
+            type="button"
+            disabled={!agreed}
+            onClick={onAccept}
+            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Bắt đầu sử dụng StudyFlow
+            <ArrowRight className="h-4 w-4" />
+          </motion.button>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+// ============================================================================
+// 3. AUTOMATIC STARTUP OTA UPDATE POPUP MODAL
+// ============================================================================
+interface OtaUpdateModalProps {
+  release: OtaReleaseInfo;
+  onDismiss: () => void;
+}
+
+export function OtaUpdateModal({ release, onDismiss }: OtaUpdateModalProps) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm"
+      onClick={onDismiss}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 18, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 12, scale: 0.96 }}
+        transition={{ type: "spring", stiffness: 300, damping: 28 }}
+        onClick={(e) => e.stopPropagation()}
+        className="porcelain-solid w-full max-w-md rounded-3xl p-6"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <img
+              src="/art/ic_studyflow_logo.jpg"
+              alt="StudyFlow Logo"
+              className="h-12 w-12 rounded-2xl border hairline object-cover shadow-sm"
+            />
+            <div>
+              <span className="inline-block rounded-full bg-cinnabar-soft px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-cinnabar">
+                BẢN CẬP NHẬT MỚI v{release.version}
+              </span>
+              <h3 className="mt-1 font-serif text-xl font-semibold text-ink">
+                StudyFlow Android đã sẵn sàng
+              </h3>
+            </div>
+          </div>
           <button
             type="button"
-            onClick={() => setShowFullPolicy((s) => !s)}
-            className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold text-ink transition hover:bg-paper/90"
+            onClick={onDismiss}
+            aria-label="Đóng thông báo cập nhật"
+            className="rounded-full p-1.5 text-ink-soft hover:bg-paper-deep"
           >
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-jade" />
-              Đọc toàn văn Chính sách quyền riêng tư & Điều khoản bản quyền
-            </span>
-            {showFullPolicy ? (
-              <ChevronUp className="h-4 w-4 text-ink-soft" />
-            ) : (
-              <ChevronDown className="h-4 w-4 text-ink-soft" />
-            )}
+            <X className="h-4 w-4" />
           </button>
-
-          {showFullPolicy && (
-            <div className="max-h-52 space-y-3 overflow-y-auto border-t hairline px-4 py-3.5 text-xs leading-relaxed text-ink-soft">
-              {PRIVACY_POLICY_SECTIONS.map((sec) => (
-                <div key={sec.title}>
-                  <p className="font-semibold text-ink">{sec.title}</p>
-                  <p className="mt-0.5">{sec.body}</p>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
 
-        {/* Mandatory Consent Checkbox */}
-        <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-2xl border border-cinnabar/25 bg-cinnabar-soft/45 p-3.5">
-          <input
-            type="checkbox"
-            checked={agreed}
-            onChange={(e) => setAgreed(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-[#C2412D]"
-          />
-          <span className="text-xs font-medium leading-relaxed text-ink">
-            Tôi đã đọc và đồng ý với{" "}
-            <strong>Chính sách bảo mật & Quyền riêng tư</strong> của StudyFlow v2.
-          </span>
-        </label>
+        <div className="mt-4 rounded-2xl border hairline bg-paper/70 p-4">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
+            Build #{release.versionCode}
+            {release.sizeBytes > 0
+              ? ` · ${(release.sizeBytes / (1024 * 1024)).toFixed(1)} MB`
+              : ""}
+          </p>
+          <p className="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-ink">
+            {release.releaseNotes}
+          </p>
+        </div>
 
-        {/* Primary CTA — disabled until checked */}
-        <motion.button
-          whileTap={agreed ? { scale: 0.98 } : undefined}
-          type="button"
-          disabled={!agreed}
-          onClick={onAccept}
-          className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Bắt đầu sử dụng StudyFlow
-          <ArrowRight className="h-4 w-4" />
-        </motion.button>
+        <div className="mt-5 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={onDismiss}
+            className="rounded-full border hairline bg-white px-4 py-2 text-xs font-semibold text-ink-soft transition hover:text-ink"
+          >
+            Để sau
+          </button>
+          {release.apkUrl ? (
+            <a
+              href={release.apkUrl}
+              target="_blank"
+              rel="noreferrer"
+              onClick={onDismiss}
+              className="ink-seal inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold text-white transition hover:brightness-110"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Cập nhật ngay
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={onDismiss}
+              className="rounded-full bg-ink px-5 py-2 text-xs font-semibold text-white"
+            >
+              Đã hiểu
+            </button>
+          )}
+        </div>
       </motion.div>
     </motion.div>
   );

@@ -131,8 +131,6 @@ fun SplashScreen() {
       .background(Paper),
     contentAlignment = Alignment.Center,
   ) {
-    LivingInkAuroraBackdrop(modifier = Modifier.fillMaxSize())
-
     Column(
       modifier = Modifier
         .padding(horizontal = 32.dp)
@@ -142,17 +140,17 @@ fun SplashScreen() {
     ) {
       Surface(
         modifier = Modifier
-          .size(168.dp)
+          .size(104.dp)
           .graphicsLayer {
             scaleX = sealScale.value
             scaleY = sealScale.value
           },
-        shape = RoundedCornerShape(32.dp),
+        shape = RoundedCornerShape(28.dp),
         shadowElevation = 10.dp,
       ) {
         Image(
-          painter = painterResource(R.drawable.art_onboarding_welcome),
-          contentDescription = "StudyFlow Welcome Art",
+          painter = painterResource(R.drawable.ic_studyflow_logo),
+          contentDescription = "StudyFlow Logo",
           contentScale = ContentScale.Crop,
           modifier = Modifier.fillMaxSize(),
         )
@@ -189,19 +187,12 @@ fun PolicyConsentScreen(
 ) {
   var checked by remember { mutableStateOf(false) }
   var showFullPolicy by remember { mutableStateOf(false) }
-  var showAdvancedServer by remember { mutableStateOf(false) }
 
   Box(
     modifier = Modifier
       .fillMaxSize()
       .background(Paper),
   ) {
-    InkMistAmbientBackdrop(
-      modifier = Modifier
-        .fillMaxWidth()
-        .height(240.dp),
-    )
-
     Column(
       modifier = Modifier
         .fillMaxSize()
@@ -212,14 +203,17 @@ fun PolicyConsentScreen(
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(
-          modifier = Modifier
-            .size(46.dp)
-            .clip(RoundedCornerShape(15.dp))
-            .background(SumiInk),
-          contentAlignment = Alignment.Center,
+        Surface(
+          modifier = Modifier.size(48.dp),
+          shape = RoundedCornerShape(15.dp),
+          shadowElevation = 4.dp,
         ) {
-          Text("S", color = Paper, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+          Image(
+            painter = painterResource(R.drawable.ic_studyflow_logo),
+            contentDescription = "StudyFlow Logo",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+          )
         }
         Column {
           EditorialBadge("CHÀO MỪNG LẦN ĐẦU", CinnabarSoft, Cinnabar)
@@ -360,7 +354,6 @@ private fun PolicyBullet(title: String, detail: String) {
 fun SettingsScreen(
   state: StudyUiState,
   onSelectThemeMode: (ThemeMode) -> Unit,
-  onUpdateApiUrl: (String) -> Unit,
   onLoginSync: (String, String) -> Unit,
   onRegisterSync: (String, String) -> Unit,
   onPushSync: () -> Unit,
@@ -371,11 +364,9 @@ fun SettingsScreen(
   onNotify: (String) -> Unit,
 ) {
   val context = LocalContext.current
-  var draftUrl by remember(state.apiUrl) { mutableStateOf(state.apiUrl) }
   var syncUser by remember { mutableStateOf("") }
   var syncPass by remember { mutableStateOf("") }
   var showFullPolicy by remember { mutableStateOf(false) }
-  var showAdvancedServer by remember { mutableStateOf(false) }
 
   var micGranted by remember {
     mutableStateOf(

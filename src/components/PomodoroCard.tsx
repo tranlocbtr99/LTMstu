@@ -107,9 +107,14 @@ export function PomodoroCard({
         </div>
       </div>
 
-      <div className="mt-5 grid items-center gap-5 md:grid-cols-12">
-        {/* Left: Circular countdown */}
-        <div className="flex items-center justify-center gap-5 md:col-span-5">
+      <div className="mt-5 grid items-center gap-5 lg:grid-cols-12">
+        {/* Left: Desk artwork + Circular precision progress ring */}
+        <div className="flex flex-wrap items-center justify-center gap-4 lg:col-span-6">
+          <img
+            src="/art/art_pomodoro_desk.jpg"
+            alt="Góc bàn học tập trung Pomodoro"
+            className="hidden h-28 w-28 shrink-0 rounded-2xl border hairline object-cover shadow-sm sm:block"
+          />
           <div className="relative flex h-28 w-28 shrink-0 items-center justify-center">
             <svg className="h-28 w-28 -rotate-90" viewBox="0 0 100 100">
               <circle
@@ -163,7 +168,7 @@ export function PomodoroCard({
         </div>
 
         {/* Right: Course selector + Controls */}
-        <div className="space-y-3.5 md:col-span-7">
+        <div className="space-y-3.5 lg:col-span-6">
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-ink-soft">
               Gắn phiên học vào học phần

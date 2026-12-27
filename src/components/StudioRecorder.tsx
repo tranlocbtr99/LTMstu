@@ -483,31 +483,39 @@ export function StudioRecorder({
                   )}
 
                   {/* Recorder stage */}
-                  <div className="flex flex-col items-center rounded-2xl border hairline bg-paper/65 px-5 py-6">
-                    <div className="mb-4 flex h-10 items-center gap-1">
-                      {Array.from({ length: 18 }).map((_, i) => (
-                        <motion.span
-                          key={i}
-                          className={`w-1 rounded-full ${recording ? "bg-cinnabar" : "bg-ink/15"}`}
-                          animate={
-                            recording
-                              ? {
-                                  height: [8, 12 + ((i * 11) % 24), 10],
-                                  opacity: [0.55, 1, 0.55],
-                                }
-                              : { height: 6 + (i % 3) * 4, opacity: 0.4 }
-                          }
-                          transition={{
-                            repeat: recording ? Infinity : 0,
-                            duration: 0.65 + (i % 4) * 0.14,
-                            ease: "easeInOut",
-                          }}
-                        />
-                      ))}
-                    </div>
-
-                    <div className="font-mono text-3xl font-semibold tracking-tight text-ink tabular-nums">
-                      {formatDuration(elapsedSec)}
+                  <div className="flex flex-col items-center rounded-2xl border hairline bg-paper/65 px-5 py-5">
+                    <div className="mb-4 flex items-center gap-4">
+                      <img
+                        src="/art/art_recorder_mic.jpg"
+                        alt="Micro phòng thu bài giảng"
+                        className="h-16 w-16 shrink-0 rounded-2xl border hairline object-cover shadow-sm"
+                      />
+                      <div className="flex flex-col items-start">
+                        <div className="mb-2 flex h-9 items-center gap-1">
+                          {Array.from({ length: 18 }).map((_, i) => (
+                            <motion.span
+                              key={i}
+                              className={`w-1 rounded-full ${recording ? "bg-cinnabar" : "bg-ink/20"}`}
+                              animate={
+                                recording
+                                  ? {
+                                      height: [8, 12 + ((i * 11) % 24), 10],
+                                      opacity: [0.55, 1, 0.55],
+                                    }
+                                  : { height: 6 + (i % 3) * 4, opacity: 0.45 }
+                              }
+                              transition={{
+                                repeat: recording ? Infinity : 0,
+                                duration: 0.65 + (i % 4) * 0.14,
+                                ease: "easeInOut",
+                              }}
+                            />
+                          ))}
+                        </div>
+                        <div className="font-mono text-2xl font-semibold tracking-tight text-ink tabular-nums">
+                          {formatDuration(elapsedSec)}
+                        </div>
+                      </div>
                     </div>
 
                     <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">

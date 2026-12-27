@@ -117,9 +117,16 @@ export function GpaPlanner({
         {/* Left: Target summary + Animated SVG GPA Ring */}
         <div className="porcelain rounded-3xl p-6 lg:col-span-5">
           <div className="flex items-center justify-between gap-2">
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-soft">
-              Hoạch định ngược GPA
-            </p>
+            <div className="flex items-center gap-3">
+              <img
+                src="/art/art_gpa_trophy.jpg"
+                alt="Mục tiêu học bổng GPA"
+                className="h-11 w-11 shrink-0 rounded-2xl border hairline object-cover shadow-xs"
+              />
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-soft">
+                Hoạch định ngược GPA
+              </p>
+            </div>
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${standing.tone}`}
             >

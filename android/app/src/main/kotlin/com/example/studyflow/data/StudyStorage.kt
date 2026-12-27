@@ -344,35 +344,43 @@ class StudyStorage(context: Context) {
         add(MustKnowConcept(m.optString("topic"), m.optString("explanation"), m.optString("citation")))
       }
     }
-    val qs = buildList {
-      val arr = o.optJSONArray("practice_questions") ?: o.optJSONArray("practiceQuestions") ?: JSONArray()
-      for (i in 0 until arr.length()) {
-        val q = arr.optJSONObject(i) ?: continue
-        add(
-          PracticeQuestion(
-            question = q.optString("question"),
-            hint = q.optString("hint"),
-            answer = q.optString("answer"),
-            difficulty = q.optString("difficulty", "Trung bình"),
-          ),
-        )
+    val rawQs = o.optJSONArray("practice_questions") ?: o.optJSONArray("practiceQuestions")
+    val qs = if (rawQs == null) {
+      StudySeed.examPack.practiceQuestions
+    } else {
+      buildList {
+        for (i in 0 until rawQs.length()) {
+          val q = rawQs.optJSONObject(i) ?: continue
+          add(
+            PracticeQuestion(
+              question = q.optString("question"),
+              hint = q.optString("hint"),
+              answer = q.optString("answer"),
+              difficulty = q.optString("difficulty", "Trung bình"),
+            ),
+          )
+        }
       }
     }
-    val cards = buildList {
-      val arr = o.optJSONArray("flashcards") ?: JSONArray()
-      for (i in 0 until arr.length()) {
-        val f = arr.optJSONObject(i) ?: continue
-        add(
-          FlashcardItem(
-            id = f.optString("id", "fc-$i"),
-            front = f.optString("front"),
-            back = f.optString("back"),
-            citation = f.optString("citation"),
-            nextReviewAt = f.optLong("nextReviewAt", 0L),
-            intervalDays = f.optInt("intervalDays", 0),
-            reviewCount = f.optInt("reviewCount", 0),
-          ),
-        )
+    val rawCards = o.optJSONArray("flashcards")
+    val cards = if (rawCards == null) {
+      StudySeed.examPack.flashcards
+    } else {
+      buildList {
+        for (i in 0 until rawCards.length()) {
+          val f = rawCards.optJSONObject(i) ?: continue
+          add(
+            FlashcardItem(
+              id = f.optString("id", "fc-$i"),
+              front = f.optString("front"),
+              back = f.optString("back"),
+              citation = f.optString("citation"),
+              nextReviewAt = f.optLong("nextReviewAt", 0L),
+              intervalDays = f.optInt("intervalDays", 0),
+              reviewCount = f.optInt("reviewCount", 0),
+            ),
+          )
+        }
       }
     }
     return ExamPack(
@@ -380,8 +388,8 @@ class StudyStorage(context: Context) {
       title = o.optString("title", StudySeed.examPack.title),
       overview = o.optString("overview", StudySeed.examPack.overview),
       mustKnowConcepts = concepts,
-      practiceQuestions = qs.ifEmpty { StudySeed.examPack.practiceQuestions },
-      flashcards = cards.ifEmpty { StudySeed.examPack.flashcards },
+      practiceQuestions = qs,
+      flashcards = cards,
     )
   }
 

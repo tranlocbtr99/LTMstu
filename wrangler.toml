@@ -9,10 +9,10 @@ binding = "ASSETS"
 not_found_handling = "single-page-application"
 
 [vars]
-LATEST_APK_VERSION = "2.1.1"
-LATEST_APK_VERSION_CODE = "3"
-LATEST_APK_URL = "https://github.com/tranlocbtr99/LTMstu/releases/download/v2.1.1/StudyFlow-v2.1.1.apk"
-LATEST_APK_NOTES = "StudyFlow v2.1.1 — 6 tranh minh hoạ nghệ thuật, nền Aurora Ink Mesh sau kính mờ Haze, Pomodoro sóng chất lỏng, Chuỗi 7 ngày 3D, Biểu đồ cột phút học, TKB Timeline dọc, Băng chuyền Bìa môn học & Pháo giấy Konfetti."
+LATEST_APK_VERSION = "2.1.2"
+LATEST_APK_VERSION_CODE = "4"
+LATEST_APK_URL = "https://github.com/tranlocbtr99/LTMstu/releases/download/v2.1.2/StudyFlow-v2.1.2.apk"
+LATEST_APK_NOTES = "StudyFlow v2.1.2 — Logo chính thức, 12 tranh minh hoạ có ý nghĩa đồng bộ Web & Android, Hộp thoại Cập nhật OTA tự động khi mở app & Snackbar editorial."
 
 [[d1_databases]]
 binding = "DB"

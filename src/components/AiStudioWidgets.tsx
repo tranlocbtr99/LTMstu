@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  MessageSquareText,
   Send,
   Loader2,
   Sparkles,
@@ -95,10 +94,12 @@ export function CourseTutorPanel({ course, lessons }: CourseTutorPanelProps) {
   return (
     <div className="porcelain rounded-3xl p-6">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b hairline pb-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-jade-soft text-jade">
-            <MessageSquareText className="h-4.5 w-4.5" />
-          </div>
+        <div className="flex items-center gap-3">
+          <img
+            src="/art/art_tutor_owl.jpg"
+            alt="Gia sư AI StudyFlow"
+            className="h-11 w-11 shrink-0 rounded-2xl border hairline object-cover shadow-xs"
+          />
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-jade">
               Gia sư Socratic · Bám sát bài giảng

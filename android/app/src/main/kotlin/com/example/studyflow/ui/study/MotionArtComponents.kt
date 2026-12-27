@@ -11,13 +11,16 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -32,8 +35,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,19 +57,21 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.example.studyflow.R
 import com.example.studyflow.data.Course
+import com.example.studyflow.data.OtaUpdateInfo
 import com.example.studyflow.data.todayVietnameseDayOfWeek
 import com.example.studyflow.ui.theme.Cinnabar
 import com.example.studyflow.ui.theme.CinnabarSoft
@@ -106,56 +116,6 @@ fun courseAccentColor(code: String, name: String): Color {
     key.contains("mis") || key.contains("dữ liệu") -> SlateAccent
     key.contains("des") || key.contains("ux") -> GoldOchre
     else -> Color(0xFF7A4B7B)
-  }
-}
-
-/**
- * Living animated organic ink-aurora wash behind the app so Haze Liquid Glass visibly blurs rich color.
- */
-@Composable
-fun LivingInkAuroraBackdrop(modifier: Modifier = Modifier) {
-  val infinite = rememberInfiniteTransition(label = "aurora")
-  val driftA by infinite.animateFloat(
-    initialValue = 0f,
-    targetValue = (2 * PI).toFloat(),
-    animationSpec = infiniteRepeatable(tween(14_000, easing = LinearEasing)),
-    label = "driftA",
-  )
-  val driftB by infinite.animateFloat(
-    initialValue = 0f,
-    targetValue = (2 * PI).toFloat(),
-    animationSpec = infiniteRepeatable(tween(19_000, easing = LinearEasing)),
-    label = "driftB",
-  )
-
-  val c1 = Cinnabar.copy(alpha = 0.14f)
-  val c2 = Jade.copy(alpha = 0.14f)
-  val c3 = GoldOchre.copy(alpha = 0.11f)
-
-  Canvas(modifier = modifier) {
-    val w = size.width
-    val h = size.height
-
-    val p1 = Offset(w * (0.18f + 0.10f * cos(driftA)), h * (0.14f + 0.06f * sin(driftA)))
-    drawCircle(
-      brush = Brush.radialGradient(listOf(c1, Color.Transparent), center = p1, radius = w * 0.65f),
-      radius = w * 0.65f,
-      center = p1,
-    )
-
-    val p2 = Offset(w * (0.84f + 0.09f * sin(driftB)), h * (0.26f + 0.08f * cos(driftB)))
-    drawCircle(
-      brush = Brush.radialGradient(listOf(c2, Color.Transparent), center = p2, radius = w * 0.62f),
-      radius = w * 0.62f,
-      center = p2,
-    )
-
-    val p3 = Offset(w * (0.50f + 0.12f * cos(driftB * 0.7f)), h * (0.85f + 0.06f * sin(driftA)))
-    drawCircle(
-      brush = Brush.radialGradient(listOf(c3, Color.Transparent), center = p3, radius = w * 0.70f),
-      radius = w * 0.70f,
-      center = p3,
-    )
   }
 }
 
@@ -230,74 +190,32 @@ fun NumberTickerText(
 }
 
 /**
- * Fragma UI Tidal Fill + React Bits Slosh Gauge: living liquid wave rising inside a Pomodoro circular dial.
+ * Clean precision circular Pomodoro progress dial (zero liquid slosh / meaningless waves).
  */
 @Composable
 fun TidalPomodoroRing(
   progress: Float,
   timeText: String,
   running: Boolean,
-  modifier: Modifier = Modifier.size(116.dp),
+  modifier: Modifier = Modifier.size(112.dp),
 ) {
-  val infinite = rememberInfiniteTransition(label = "tidal")
-  val wavePhase by infinite.animateFloat(
-    initialValue = 0f,
-    targetValue = (2 * PI).toFloat(),
-    animationSpec = infiniteRepeatable(tween(if (running) 1600 else 3600, easing = LinearEasing)),
-    label = "wavePhase",
-  )
   val smoothProgress by animateFloatAsState(
-    targetValue = progress.coerceIn(0.05f, 1f),
+    targetValue = progress.coerceIn(0.02f, 1f),
     animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessLow),
-    label = "tidalProgress",
+    label = "precisionProgress",
   )
 
-  val waveColor = if (running) Cinnabar else Jade
-  val waveBackColor = waveColor.copy(alpha = 0.22f)
-  val waveFrontColor = waveColor.copy(alpha = 0.36f)
-  val trackBg = PaperDeep
+  val ringColor = if (running) Cinnabar else Jade
+  val innerSurface = PaperDeep
 
   Box(modifier = modifier, contentAlignment = Alignment.Center) {
     Canvas(modifier = Modifier.fillMaxSize()) {
       val radius = size.minDimension / 2f
       val center = Offset(size.width / 2f, size.height / 2f)
+      val stroke = 7.dp.toPx()
 
-      // Soft inner circle background
-      drawCircle(color = trackBg.copy(alpha = 0.7f), radius = radius - 4.dp.toPx(), center = center)
+      drawCircle(color = innerSurface.copy(alpha = 0.55f), radius = radius - stroke, center = center)
 
-      // Liquid slosh wave clipped inside circle
-      val circlePath = Path().apply {
-        addOval(
-          androidx.compose.ui.geometry.Rect(
-            center.x - (radius - 6.dp.toPx()),
-            center.y - (radius - 6.dp.toPx()),
-            center.x + (radius - 6.dp.toPx()),
-            center.y + (radius - 6.dp.toPx()),
-          ),
-        )
-      }
-      clipPath(circlePath) {
-        val fillY = size.height * (1f - smoothProgress)
-        val amp = if (running) 6.dp.toPx() else 3.dp.toPx()
-
-        fun buildWave(phaseOffset: Float): Path = Path().apply {
-          moveTo(0f, size.height)
-          var x = 0f
-          while (x <= size.width + 6f) {
-            val y = fillY + sin((x / size.width) * 2f * PI.toFloat() + wavePhase + phaseOffset) * amp
-            lineTo(x, y)
-            x += 6f
-          }
-          lineTo(size.width, size.height)
-          close()
-        }
-
-        drawPath(buildWave(1.4f), color = waveBackColor)
-        drawPath(buildWave(0f), color = waveFrontColor)
-      }
-
-      // Outer progress ring arc
-      val stroke = 6.dp.toPx()
       drawArc(
         color = Hairline,
         startAngle = -90f,
@@ -308,7 +226,7 @@ fun TidalPomodoroRing(
         style = Stroke(width = stroke, cap = StrokeCap.Round),
       )
       drawArc(
-        color = waveColor,
+        color = ringColor,
         startAngle = -90f,
         sweepAngle = 360f * smoothProgress,
         useCenter = false,
@@ -322,7 +240,7 @@ fun TidalPomodoroRing(
       Text(
         timeText,
         fontFamily = JetBrainsMonoFamily,
-        fontSize = 20.sp,
+        fontSize = 19.sp,
         fontWeight = FontWeight.Bold,
         color = SumiInk,
         maxLines = 1,
@@ -331,7 +249,7 @@ fun TidalPomodoroRing(
       Text(
         if (running) "TẬP TRUNG" else "SẴN SÀNG",
         style = MaterialTheme.typography.labelSmall,
-        color = waveColor,
+        color = ringColor,
         maxLines = 1,
         softWrap = false,
       )
@@ -601,26 +519,14 @@ fun HighlighterCallout(
 }
 
 /**
- * Fragma UI Echo Bars + Concentric Radial Audio Orb for Recorder Studio.
+ * Editorial Studio Microphone illustration + clean animated equalizer bars (zero abstract rings).
  */
 @Composable
 fun EchoWaveOrb(
   active: Boolean,
-  modifier: Modifier = Modifier.size(120.dp),
+  modifier: Modifier = Modifier,
 ) {
-  val infinite = rememberInfiniteTransition(label = "echoOrb")
-  val pulse1 by infinite.animateFloat(
-    initialValue = 0f,
-    targetValue = 1f,
-    animationSpec = infiniteRepeatable(tween(1500, easing = LinearEasing)),
-    label = "p1",
-  )
-  val pulse2 by infinite.animateFloat(
-    initialValue = 0.5f,
-    targetValue = 1.5f,
-    animationSpec = infiniteRepeatable(tween(1500, easing = LinearEasing)),
-    label = "p2",
-  )
+  val infinite = rememberInfiniteTransition(label = "eqBars")
   val barPhase by infinite.animateFloat(
     initialValue = 0f,
     targetValue = (2 * PI).toFloat(),
@@ -628,51 +534,197 @@ fun EchoWaveOrb(
     label = "barPhase",
   )
 
-  val orbColor = if (active) Cinnabar else SlateAccent
-
-  Box(modifier = modifier, contentAlignment = Alignment.Center) {
-    Canvas(modifier = Modifier.fillMaxSize()) {
-      val center = Offset(size.width / 2f, size.height / 2f)
-      val maxR = size.minDimension / 2f
-
-      if (active) {
-        val r1 = maxR * (0.45f + 0.55f * pulse1)
-        drawCircle(color = orbColor.copy(alpha = (1f - pulse1) * 0.35f), radius = r1, center = center)
-
-        val norm2 = pulse2 % 1f
-        val r2 = maxR * (0.45f + 0.55f * norm2)
-        drawCircle(color = GoldOchre.copy(alpha = (1f - norm2) * 0.28f), radius = r2, center = center)
-      }
-
-      drawCircle(
-        brush = Brush.radialGradient(
-          listOf(orbColor, orbColor.copy(alpha = 0.75f)),
-          center = center,
-          radius = maxR * 0.48f,
-        ),
-        radius = maxR * 0.48f,
-        center = center,
+  Column(
+    modifier = modifier,
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(10.dp),
+  ) {
+    Surface(
+      modifier = Modifier.size(104.dp),
+      shape = RoundedCornerShape(24.dp),
+      border = BorderStroke(if (active) 2.dp else 1.dp, if (active) Cinnabar else Hairline),
+      shadowElevation = if (active) 6.dp else 2.dp,
+    ) {
+      Image(
+        painter = painterResource(R.drawable.art_recorder_mic),
+        contentDescription = "Phòng thu âm bài giảng",
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize(),
       )
     }
 
-    // Echo Bars inside orb
     Row(
-      horizontalArrangement = Arrangement.spacedBy(3.dp),
+      modifier = Modifier.height(26.dp),
+      horizontalArrangement = Arrangement.spacedBy(4.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      repeat(5) { idx ->
+      repeat(12) { idx ->
         val h = if (active) {
-          10f + 16f * ((sin(barPhase + idx * 0.9f) + 1f) / 2f)
+          8f + 16f * ((sin(barPhase + idx * 0.65f) + 1f) / 2f)
         } else {
-          8f + (idx % 3) * 4f
+          6f + (idx % 3) * 3f
         }
         Box(
           modifier = Modifier
             .width(3.5.dp)
             .height(h.dp)
             .clip(CircleShape)
-            .background(Color.White),
+            .background(if (active) Cinnabar else PaperDeep),
         )
+      }
+    }
+  }
+}
+
+/**
+ * Editorial Floating Snackbar replacing the default black Material bar.
+ */
+@Composable
+fun EditorialFloatingSnackbar(data: SnackbarData) {
+  Surface(
+    modifier = Modifier
+      .fillMaxWidth()
+      .padding(horizontal = 16.dp, vertical = 6.dp),
+    shape = RoundedCornerShape(20.dp),
+    color = Porcelain,
+    border = BorderStroke(1.dp, Hairline),
+    shadowElevation = 8.dp,
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      Box(
+        modifier = Modifier
+          .size(8.dp)
+          .clip(CircleShape)
+          .background(Jade),
+      )
+      Text(
+        text = data.visuals.message,
+        style = MaterialTheme.typography.bodyMedium,
+        color = SumiInk,
+        modifier = Modifier.weight(1f),
+      )
+    }
+  }
+}
+
+/**
+ * Automatic Startup OTA Update Popup Dialog.
+ */
+@Composable
+fun AutoOtaUpdateDialog(
+  otaInfo: OtaUpdateInfo,
+  downloading: Boolean,
+  progressPercent: Int,
+  onDismiss: () -> Unit,
+  onUpdateNow: () -> Unit,
+) {
+  Dialog(onDismissRequest = { if (!downloading) onDismiss() }) {
+    Surface(
+      modifier = Modifier.fillMaxWidth(),
+      shape = RoundedCornerShape(28.dp),
+      color = Porcelain,
+      border = BorderStroke(1.dp, Hairline),
+      shadowElevation = 12.dp,
+    ) {
+      Column(
+        modifier = Modifier.padding(22.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          Surface(
+            modifier = Modifier.size(48.dp),
+            shape = RoundedCornerShape(14.dp),
+            shadowElevation = 4.dp,
+          ) {
+            Image(
+              painter = painterResource(R.drawable.ic_studyflow_logo),
+              contentDescription = "StudyFlow Logo",
+              contentScale = ContentScale.Crop,
+              modifier = Modifier.fillMaxSize(),
+            )
+          }
+          Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            EditorialBadge("BẢN CẬP NHẬT MỚI v${otaInfo.latestVersion}", CinnabarSoft, Cinnabar)
+            Text(
+              "Đã có StudyFlow v${otaInfo.latestVersion}",
+              style = MaterialTheme.typography.titleMedium,
+              color = SumiInk,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
+        }
+
+        Surface(
+          modifier = Modifier.fillMaxWidth(),
+          shape = RoundedCornerShape(16.dp),
+          color = Paper,
+        ) {
+          Text(
+            text = otaInfo.releaseNotes.ifBlank { "Cải thiện hiệu năng, giao diện và trải nghiệm học tập." },
+            modifier = Modifier.padding(12.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = SumiInk,
+          )
+        }
+
+        if (downloading) {
+          Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            LinearProgressIndicator(
+              progress = { (progressPercent / 100f).coerceIn(0f, 1f) },
+              modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(CircleShape),
+              color = Cinnabar,
+              trackColor = PaperDeep,
+            )
+            Text(
+              "Đang tải bản cập nhật... $progressPercent%",
+              style = MaterialTheme.typography.labelSmall,
+              color = Cinnabar,
+            )
+          }
+        }
+
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          OutlinedButton(
+            onClick = onDismiss,
+            enabled = !downloading,
+            shape = CircleShape,
+            border = BorderStroke(1.dp, Hairline),
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(vertical = 10.dp),
+          ) {
+            Text("Để sau", fontSize = 12.sp, color = InkSoft, maxLines = 1, softWrap = false)
+          }
+          Button(
+            onClick = onUpdateNow,
+            enabled = !downloading,
+            colors = ButtonDefaults.buttonColors(containerColor = Cinnabar, contentColor = Color.White),
+            shape = CircleShape,
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(vertical = 10.dp),
+          ) {
+            Text(
+              if (downloading) "$progressPercent%" else "Cập nhật ngay",
+              fontSize = 12.sp,
+              fontWeight = FontWeight.SemiBold,
+              maxLines = 1,
+              softWrap = false,
+            )
+          }
+        }
       }
     }
   }

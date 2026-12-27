@@ -4,13 +4,8 @@ import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -131,54 +126,6 @@ fun StaggeredReveal(
     },
   ) {
     content()
-  }
-}
-
-/**
- * Subtle animated Ink-Wash ambient watercolor mist behind the top header.
- */
-@Composable
-fun InkMistAmbientBackdrop(modifier: Modifier = Modifier) {
-  val infinite = rememberInfiniteTransition(label = "inkMist")
-  val drift by infinite.animateFloat(
-    initialValue = 0f,
-    targetValue = 6.283185f,
-    animationSpec = infiniteRepeatable(
-      animation = tween(durationMillis = 16_000, easing = LinearEasing),
-      repeatMode = RepeatMode.Restart,
-    ),
-    label = "mistDrift",
-  )
-
-  Canvas(modifier = modifier) {
-    val w = size.width
-    val h = size.height
-    val c1 = Offset(
-      x = w * (0.18f + 0.08f * cos(drift)),
-      y = h * (0.28f + 0.12f * sin(drift)),
-    )
-    val c2 = Offset(
-      x = w * (0.84f + 0.07f * sin(drift * 0.8f)),
-      y = h * (0.22f + 0.10f * cos(drift * 0.8f)),
-    )
-    drawCircle(
-      brush = Brush.radialGradient(
-        colors = listOf(Jade.copy(alpha = 0.11f), Color.Transparent),
-        center = c1,
-        radius = w * 0.52f,
-      ),
-      center = c1,
-      radius = w * 0.52f,
-    )
-    drawCircle(
-      brush = Brush.radialGradient(
-        colors = listOf(Cinnabar.copy(alpha = 0.10f), Color.Transparent),
-        center = c2,
-        radius = w * 0.46f,
-      ),
-      center = c2,
-      radius = w * 0.46f,
-    )
   }
 }
 

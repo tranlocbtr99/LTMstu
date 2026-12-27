@@ -304,9 +304,16 @@ export function TimetableView({
               </div>
 
               {daySlots.length === 0 ? (
-                <p className="py-6 text-center text-xs text-ink-soft">
-                  {isToday ? "Hôm nay trống lịch — tuyệt vời để ôn tập!" : "Không có lịch học"}
-                </p>
+                <div className="flex flex-col items-center py-4 text-center">
+                  <img
+                    src="/art/art_empty_zen.jpg"
+                    alt="Ngày trống lịch thư thái"
+                    className="h-20 w-28 rounded-2xl border hairline object-cover opacity-90"
+                  />
+                  <p className="mt-2.5 text-xs text-ink-soft">
+                    {isToday ? "Hôm nay trống lịch — tuyệt vời để ôn tập!" : "Không có lịch học"}
+                  </p>
+                </div>
               ) : (
                 <div className="space-y-2.5">
                   {daySlots.map((slot) => (
@@ -725,6 +732,13 @@ export function CoursesView({
             const left = daysUntil(course.examDate);
             const lessonCount = lessons.filter((l) => l.courseId === course.id).length;
             const isSelected = filterCourseId === course.id;
+            const lower = `${course.code} ${course.name}`.toLowerCase();
+            const coverSrc =
+              lower.includes("fin") || lower.includes("tài chính") || lower.includes("kinh tế") || lower.includes("eco")
+                ? "/art/art_course_finance.jpg"
+                : lower.includes("des") || lower.includes("ux") || lower.includes("thiết kế") || lower.includes("anh")
+                  ? "/art/art_course_design.jpg"
+                  : "/art/art_course_tech.jpg";
 
             return (
               <motion.div
@@ -735,31 +749,38 @@ export function CoursesView({
                 onClick={() =>
                   setFilterCourseId((prev) => (prev === course.id ? "all" : course.id))
                 }
-                className={`group relative cursor-pointer overflow-hidden rounded-3xl p-4 transition ${
+                className={`group relative cursor-pointer overflow-hidden rounded-3xl transition ${
                   isSelected
                     ? "porcelain-solid border-cinnabar/50 ring-1 ring-cinnabar/20"
                     : "porcelain hover:border-ink/20"
                 }`}
               >
-                <div
-                  className="absolute inset-y-0 left-0 w-1.5"
-                  style={{ backgroundColor: course.color || "#C2412D" }}
-                />
-                <div className="pl-2.5">
+                <div className="relative h-24 w-full overflow-hidden border-b hairline">
+                  <img
+                    src={coverSrc}
+                    alt={course.name}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+                  <div className="absolute bottom-2.5 left-3.5 flex items-center gap-2">
+                    <span
+                      className="rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold text-white shadow-xs"
+                      style={{ backgroundColor: course.color || "#C2412D" }}
+                    >
+                      {course.code}
+                    </span>
+                    <span className="rounded-md bg-black/45 px-2 py-0.5 font-mono text-[10px] font-medium text-white backdrop-blur-xs">
+                      {course.credits} TC
+                    </span>
+                  </div>
+                </div>
+                <div className="p-4">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold text-white"
-                        style={{ backgroundColor: course.color || "#C2412D" }}
-                      >
-                        {course.code}
-                      </span>
-                      <span className="font-mono text-[11px] text-ink-soft">
-                        {course.credits} TC
-                      </span>
-                    </div>
+                    <h3 className="font-serif text-lg font-semibold leading-snug text-ink">
+                      {course.name}
+                    </h3>
                     <div
-                      className="flex items-center gap-1"
+                      className="flex shrink-0 items-center gap-1"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <button
@@ -792,10 +813,6 @@ export function CoursesView({
                       </button>
                     </div>
                   </div>
-
-                  <h3 className="mt-2 font-serif text-lg font-semibold leading-snug text-ink">
-                    {course.name}
-                  </h3>
                   <p className="mt-1 text-xs text-ink-soft">
                     {course.lecturer || "Chưa cập nhật GV"}
                     {course.room ? ` · ${course.room}` : ""}
@@ -1509,13 +1526,20 @@ export function ReviewView({
     <div className="space-y-6">
       {/* Generator Card */}
       <div className="porcelain rounded-3xl p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-cinnabar">
-              Đóng gói ôn thi có trích dẫn · Spaced Repetition 1–3–7
-            </p>
-            <h2 className="mt-1 font-serif text-2xl font-semibold text-ink">{examPack.title}</h2>
-            <p className="mt-1 max-w-2xl text-sm text-ink-soft">{examPack.overview}</p>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <img
+              src="/art/art_flashcard_brain.jpg"
+              alt="Ôn tập chủ động Flashcard SRS"
+              className="hidden h-20 w-24 shrink-0 rounded-2xl border hairline object-cover shadow-xs sm:block"
+            />
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-cinnabar">
+                Đóng gói ôn thi có trích dẫn · Spaced Repetition 1–3–7
+              </p>
+              <h2 className="mt-1 font-serif text-2xl font-semibold text-ink">{examPack.title}</h2>
+              <p className="mt-1 max-w-2xl text-sm text-ink-soft">{examPack.overview}</p>
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {lastQuizTotal > 0 && (
@@ -1740,7 +1764,7 @@ export function ReviewView({
                     </div>
 
                     {/* Back Face */}
-                    <div className="backface-hidden rotate-y-180 porcelain-solid absolute inset-0 flex flex-col justify-between rounded-3xl border-jade/35 bg-gradient-to-br from-[#FFFDF9] to-[#EFF7F4] p-7">
+                    <div className="backface-hidden rotate-y-180 porcelain-solid flashcard-back absolute inset-0 flex flex-col justify-between rounded-3xl border-jade/35 p-7">
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <span className="font-mono uppercase tracking-wider text-jade">
                           Đáp án · Mặt sau

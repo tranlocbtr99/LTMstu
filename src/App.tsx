@@ -45,7 +45,7 @@ import { CoursesView, ReviewView, TimetableView } from "./components/StudyViews"
 import { AmbientInkBackdrop } from "./components/AmbientInkBackdrop";
 import { CloudSyncDrawer } from "./components/CloudSyncPanel";
 import { ExamSprintPlannerCard } from "./components/AiStudioWidgets";
-import { PrivacyConsentGate, StartupSplash } from "./components/LaunchGates";
+import { OtaUpdateModal, PrivacyConsentGate, StartupSplash } from "./components/LaunchGates";
 import { SettingsView } from "./components/SettingsView";
 import { PomodoroCard } from "./components/PomodoroCard";
 import { fetchLatestOtaRelease } from "./lib/sync";
@@ -55,6 +55,7 @@ const SYNC_SESSION_KEY = "studyflow_v2_sync_session";
 const STUDY_PLAN_KEY = "studyflow_v2_study_plan";
 const POLICY_KEY = "studyflow_v2_policy";
 const THEME_KEY = "studyflow_v2_theme";
+const CURRENT_APP_VERSION_CODE = 4;
 
 const NAV_ITEMS: Array<{
   id: NavTab;
@@ -84,6 +85,7 @@ export default function App() {
 
   const [health, setHealth] = useState<ApiHealth | null>(null);
   const [otaRelease, setOtaRelease] = useState<OtaReleaseInfo | null>(null);
+  const [otaDismissed, setOtaDismissed] = useState(false);
 
   const [courses, setCourses] = useState<Course[]>(() => loadState("courses", INITIAL_COURSES));
   const [lessons, setLessons] = useState<LessonRecord[]>(() =>
@@ -409,17 +411,28 @@ export default function App() {
         )}
       </AnimatePresence>
 
+      {/* 3. Automatic Startup OTA Update Popup Modal */}
+      <AnimatePresence>
+        {!showSplash &&
+          policyState.hasAcceptedPolicy &&
+          !otaDismissed &&
+          otaRelease &&
+          otaRelease.versionCode > CURRENT_APP_VERSION_CODE && (
+            <OtaUpdateModal release={otaRelease} onDismiss={() => setOtaDismissed(true)} />
+          )}
+      </AnimatePresence>
+
       <div className="mx-auto min-h-screen max-w-6xl px-4 pb-28 pt-5 sm:px-6 lg:px-8">
         {/* Top bar */}
         <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <motion.div
-              whileHover={{ rotate: -4, scale: 1.04 }}
+            <motion.img
+              src="/art/ic_studyflow_logo.jpg"
+              alt="StudyFlow Logo"
+              whileHover={{ scale: 1.05 }}
               transition={springEase}
-              className="ink-seal flex h-10 w-10 items-center justify-center rounded-2xl font-serif text-lg font-bold text-[#F6F3EC]"
-            >
-              S
-            </motion.div>
+              className="h-10 w-10 rounded-2xl border hairline object-cover shadow-sm"
+            />
             <div>
               <h1 className="font-serif text-xl font-semibold tracking-tight text-ink">
                 StudyFlow <span className="text-cinnabar">v2</span>
@@ -493,42 +506,53 @@ export default function App() {
                       initial={{ opacity: 0, y: 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={springEase}
-                      className="porcelain relative overflow-hidden rounded-4xl p-7 lg:col-span-8"
+                      className="porcelain grid items-center gap-6 overflow-hidden rounded-4xl p-6 sm:grid-cols-12 sm:p-7 lg:col-span-8"
                     >
-                      <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-cinnabar/12 blur-3xl" />
-                      <div className="pointer-events-none absolute -bottom-16 left-1/3 h-40 w-40 rounded-full bg-jade/10 blur-3xl" />
-                      <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-cinnabar">
-                        Ghi âm thông minh · gemini-transcribe-1
-                      </p>
-                      <h2 className="mt-2 max-w-xl font-serif text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
-                        Biến mỗi buổi giảng thành ghi chú ôn thi có trích dẫn.
-                      </h2>
-                      <p className="mt-3 max-w-lg text-sm leading-relaxed text-ink-soft">
-                        Phân biệt giọng giảng viên, đánh dấu{" "}
-                        <strong className="text-ink">Trọng tâm thi</strong> ngay lúc nghe, và tự
-                        động cấu trúc Ý chính — Công thức — Dặn dò GV bằng{" "}
-                        <span className="font-mono text-xs">gemini-helium</span>.
-                      </p>
-                      <div className="mt-6 flex flex-wrap gap-2.5">
-                        <motion.button
-                          whileTap={{ scale: 0.97 }}
-                          type="button"
-                          onClick={() => openRecorder()}
-                          className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/90"
-                        >
-                          <Mic className="h-4 w-4" />
-                          Mở phòng ghi âm
-                        </motion.button>
-                        <motion.button
-                          whileTap={{ scale: 0.97 }}
-                          type="button"
-                          onClick={() => setTab("courses")}
-                          className="inline-flex items-center gap-1.5 rounded-full border hairline bg-white/80 px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-white"
-                        >
-                          Xem ghi chú & môn học
-                          <ArrowUpRight className="h-4 w-4" />
-                        </motion.button>
+                      <div className="sm:col-span-7">
+                        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-cinnabar">
+                          Ghi âm thông minh · gemini-transcribe-1
+                        </p>
+                        <h2 className="mt-2 font-serif text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
+                          Biến mỗi buổi giảng thành ghi chú ôn thi có trích dẫn.
+                        </h2>
+                        <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+                          Phân biệt giọng giảng viên, đánh dấu{" "}
+                          <strong className="text-ink">Trọng tâm thi</strong> ngay lúc nghe, và tự
+                          động cấu trúc Ý chính — Công thức — Dặn dò GV bằng{" "}
+                          <span className="font-mono text-xs">gemini-helium</span>.
+                        </p>
+                        <div className="mt-6 flex flex-wrap gap-2.5">
+                          <motion.button
+                            whileTap={{ scale: 0.97 }}
+                            type="button"
+                            onClick={() => openRecorder()}
+                            className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/90"
+                          >
+                            <Mic className="h-4 w-4" />
+                            Mở phòng ghi âm
+                          </motion.button>
+                          <motion.button
+                            whileTap={{ scale: 0.97 }}
+                            type="button"
+                            onClick={() => setTab("courses")}
+                            className="inline-flex items-center gap-1.5 rounded-full border hairline bg-white/80 px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-white"
+                          >
+                            Xem ghi chú & môn học
+                            <ArrowUpRight className="h-4 w-4" />
+                          </motion.button>
+                        </div>
                       </div>
+                      <motion.div
+                        animate={{ y: [0, -4, 0] }}
+                        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                        className="sm:col-span-5"
+                      >
+                        <img
+                          src="/art/art_hero_studio.jpg"
+                          alt="Không gian học tập StudyFlow AI Studio"
+                          className="h-48 w-full rounded-3xl border hairline object-cover shadow-md sm:h-56"
+                        />
+                      </motion.div>
                     </motion.div>
 
                     {/* Dynamic Exam Countdown Card */}
