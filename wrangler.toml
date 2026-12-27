@@ -9,10 +9,10 @@ binding = "ASSETS"
 not_found_handling = "single-page-application"
 
 [vars]
-LATEST_APK_VERSION = "2.1.0"
-LATEST_APK_VERSION_CODE = "2"
-LATEST_APK_URL = "https://github.com/tranlocbtr99/LTMstu/releases/download/v2.1.0/StudyFlow-v2.1.0.apk"
-LATEST_APK_NOTES = "StudyFlow v2.1.0 — Đại tu UI Editorial Ink-Wash × Liquid Glass (Haze), font Be Vietnam Pro, kết nối sẵn backend Cloudflare D1."
+LATEST_APK_VERSION = "2.1.1"
+LATEST_APK_VERSION_CODE = "3"
+LATEST_APK_URL = "https://github.com/tranlocbtr99/LTMstu/releases/download/v2.1.1/StudyFlow-v2.1.1.apk"
+LATEST_APK_NOTES = "StudyFlow v2.1.1 — 6 tranh minh hoạ nghệ thuật, nền Aurora Ink Mesh sau kính mờ Haze, Pomodoro sóng chất lỏng, Chuỗi 7 ngày 3D, Biểu đồ cột phút học, TKB Timeline dọc, Băng chuyền Bìa môn học & Pháo giấy Konfetti."
 
 [[d1_databases]]
 binding = "DB"

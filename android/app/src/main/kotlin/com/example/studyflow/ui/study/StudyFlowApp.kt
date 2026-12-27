@@ -18,6 +18,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -81,8 +82,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
+import com.example.studyflow.R
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
@@ -152,6 +156,7 @@ fun StudyFlowApp(vm: StudyFlowViewModel = viewModel()) {
       AppLaunchStage.Main -> {
         val dueFlashcardsCount = state.examPack.flashcards.count { it.isDue() }
         val hazeState = remember { HazeState() }
+        var confettiTrigger by remember { mutableIntStateOf(0) }
         val greeting = remember {
           when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
             in 5..11 -> "Chào buổi sáng"
@@ -184,11 +189,9 @@ fun StudyFlowApp(vm: StudyFlowViewModel = viewModel()) {
               .fillMaxSize()
               .hazeSource(state = hazeState),
           ) {
-            // Subtle animated Ink-Wash ambient header backdrop
-            InkMistAmbientBackdrop(
-              modifier = Modifier
-                .fillMaxWidth()
-                .height(220.dp),
+            // Living animated organic ink-aurora wash so Haze Liquid Glass blurs rich color
+            LivingInkAuroraBackdrop(
+              modifier = Modifier.fillMaxSize(),
             )
 
             Column(
@@ -320,8 +323,11 @@ fun StudyFlowApp(vm: StudyFlowViewModel = viewModel()) {
                     onGoReview = { vm.selectTab(NavTab.Review) },
                     onGoTimetable = { vm.selectTab(NavTab.Timetable) },
                     onGenerateStudyPlan = vm::generateExamSprintPlan,
-                    onOpenServerPanel = { vm.selectTab(NavTab.Settings) },
-                    onRecordFocusSession = vm::recordFocusSession,
+                    onRecordFocusSession = { cid, mins ->
+                      vm.recordFocusSession(cid, mins)
+                      confettiTrigger += 1
+                    },
+                    onCelebrate = { confettiTrigger += 1 },
                   )
                   NavTab.Timetable -> TimetableScreen(
                     state = state,
@@ -356,7 +362,10 @@ fun StudyFlowApp(vm: StudyFlowViewModel = viewModel()) {
                     onGenerate = vm::generateExamPack,
                     onRateCard = vm::rateFlashcard,
                     onResetFlashcards = vm::resetFlashcardSchedule,
-                    onRecordQuizResult = vm::recordQuizResult,
+                    onRecordQuizResult = { score, total ->
+                      vm.recordQuizResult(score, total)
+                      if (total > 0 && score * 2 >= total) confettiTrigger += 1
+                    },
                     onRemediateMistake = vm::remediateQuizMistake,
                     onSharePack = { vm.shareCurrentExamPack(context) },
                     onImportSharedPack = vm::importSharedPackByCode,
@@ -386,6 +395,7 @@ fun StudyFlowApp(vm: StudyFlowViewModel = viewModel()) {
                 }
               }
             }
+            CelebrationConfettiOverlay(triggerKey = confettiTrigger)
           }
         }
 
@@ -542,8 +552,8 @@ private fun OverviewScreen(
   onGoReview: () -> Unit,
   onGoTimetable: () -> Unit,
   onGenerateStudyPlan: (Int) -> Unit,
-  onOpenServerPanel: () -> Unit,
   onRecordFocusSession: (String, Int) -> Unit,
+  onCelebrate: () -> Unit,
 ) {
   var dailyHours by remember { mutableIntStateOf(3) }
   val totalCredits = state.courses.sumOf { it.credits }
@@ -562,75 +572,98 @@ private fun OverviewScreen(
   ) {
     item {
       StaggeredReveal(0) {
-        // Dramatic Dark Sumi-Ink Editorial Hero Card
-        Box(
-          modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(30.dp))
-            .background(
-              Brush.linearGradient(
-                listOf(
-                  Color(0xFF171E26),
-                  Color(0xFF281F25),
-                  Color(0xFF162824),
-                ),
-              ),
-            )
-            .padding(22.dp),
+        // Dramatic Illustrated Sumi-Ink Editorial Hero Card with Border Beam
+        BorderBeamBox(
+          modifier = Modifier.fillMaxWidth(),
+          cornerRadius = 30.dp,
+          active = true,
         ) {
-          Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
-            Surface(
-              shape = CircleShape,
-              color = Color(0x33E0654A),
-            ) {
-              Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-              ) {
-                Icon(
-                  Icons.Rounded.AutoAwesome,
-                  contentDescription = null,
-                  tint = Color(0xFFFFB4A2),
-                  modifier = Modifier.size(13.dp),
-                )
-                Text(
-                  "GEMINI STUDIO · GHI ÂM & PDF",
-                  style = MaterialTheme.typography.labelSmall,
-                  color = Color(0xFFFFD6CC),
-                )
-              }
-            }
-            Text(
-              "Biến mỗi buổi giảng thành ghi chú ôn thi có trích dẫn.",
-              style = MaterialTheme.typography.displaySmall,
-              color = Color(0xFFF7F4EE),
+          Box(
+            modifier = Modifier
+              .fillMaxWidth()
+              .clip(RoundedCornerShape(30.dp)),
+          ) {
+            Image(
+              painter = painterResource(R.drawable.art_hero_studio),
+              contentDescription = "StudyFlow AI Studio",
+              contentScale = ContentScale.Crop,
+              modifier = Modifier.matchParentSize(),
             )
-            Text(
-              "Tách giọng giảng viên, gắn mốc Trọng tâm thi, nhập Slide PDF và đồng bộ Cloud D1.",
-              style = MaterialTheme.typography.bodySmall,
-              color = Color(0xFFB8C2CC),
-            )
-            Spacer(Modifier.height(2.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-              Button(
-                onClick = onOpenRecorder,
-                colors = ButtonDefaults.buttonColors(
-                  containerColor = Cinnabar,
-                  contentColor = Color.White,
+            Box(
+              modifier = Modifier
+                .matchParentSize()
+                .background(
+                  Brush.horizontalGradient(
+                    listOf(
+                      Color(0xE8131A22),
+                      Color(0xC8182029),
+                      Color(0x78172421),
+                    ),
+                  ),
                 ),
+            )
+            Column(
+              modifier = Modifier.padding(20.dp),
+              verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+              Surface(
                 shape = CircleShape,
+                color = Color(0x40E0654A),
               ) {
-                Icon(Icons.Rounded.Mic, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("Mở phòng ghi âm", fontWeight = FontWeight.SemiBold)
+                Row(
+                  modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                  Icon(
+                    Icons.Rounded.AutoAwesome,
+                    contentDescription = null,
+                    tint = Color(0xFFFFB4A2),
+                    modifier = Modifier.size(13.dp),
+                  )
+                  Text(
+                    "GEMINI STUDIO · GHI ÂM & PDF",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFFFFD6CC),
+                    maxLines = 1,
+                    softWrap = false,
+                  )
+                }
               }
-              OutlinedButton(
-                onClick = onGoCourses,
-                border = BorderStroke(1.dp, Color(0x44FFFFFF)),
-                shape = CircleShape,
-              ) {
-                Text("Xem ghi chú", color = Color(0xFFF7F4EE))
+              Text(
+                "Biến buổi giảng thành ghi chú ôn thi có trích dẫn.",
+                style = MaterialTheme.typography.headlineMedium,
+                color = Color(0xFFF7F4EE),
+              )
+              Text(
+                "Ghi âm tách giọng, gắn Trọng tâm thi, nhập Slide PDF & đồng bộ D1.",
+                style = MaterialTheme.typography.bodySmall,
+                color = Color(0xFFD0D8E0),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+              )
+              Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(
+                  onClick = onOpenRecorder,
+                  colors = ButtonDefaults.buttonColors(
+                    containerColor = Cinnabar,
+                    contentColor = Color.White,
+                  ),
+                  shape = CircleShape,
+                  contentPadding = PaddingValues(horizontal = 16.dp, vertical = 9.dp),
+                ) {
+                  Icon(Icons.Rounded.Mic, contentDescription = null, modifier = Modifier.size(16.dp))
+                  Spacer(Modifier.width(6.dp))
+                  Text("Ghi âm ngay", fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                }
+                OutlinedButton(
+                  onClick = onGoCourses,
+                  border = BorderStroke(1.dp, Color(0x66FFFFFF)),
+                  shape = CircleShape,
+                  contentPadding = PaddingValues(horizontal = 14.dp, vertical = 9.dp),
+                ) {
+                  Text("Ghi chú", color = Color(0xFFF7F4EE), maxLines = 1, softWrap = false)
+                }
               }
             }
           }
@@ -658,10 +691,21 @@ private fun OverviewScreen(
                 ) {
                   Icon(Icons.Rounded.School, contentDescription = null, tint = Jade, modifier = Modifier.size(14.dp))
                 }
-                Text("GPA TÍCH LUỸ", style = MaterialTheme.typography.labelSmall)
+                Text("GPA TÍCH LUỸ", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
               }
-              Text("%.2f".format(gpa4), style = MaterialTheme.typography.displaySmall, color = Jade)
-              Text("$totalCredits TC · Mục tiêu ${"%.2f".format(state.targetGpa)}", style = MaterialTheme.typography.bodySmall)
+              NumberTickerText(
+                targetValue = gpa4,
+                format = { "%.2f".format(it) },
+                style = MaterialTheme.typography.displaySmall,
+                color = Jade,
+              )
+              Text(
+                "$totalCredits TC · Mục tiêu ${"%.2f".format(state.targetGpa)}",
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+              )
             }
           }
 
@@ -682,15 +726,32 @@ private fun OverviewScreen(
                 ) {
                   Icon(Icons.Rounded.EventAvailable, contentDescription = null, tint = Cinnabar, modifier = Modifier.size(14.dp))
                 }
-                Text("KỲ THI GẦN NHẤT", style = MaterialTheme.typography.labelSmall)
+                Text("KỲ THI TỚI", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
               }
-              val daysLabel = when (val d = nextExam?.second) {
-                null -> "—"
-                0 -> "Hôm nay"
-                else -> "$d ngày"
+              val examDays = nextExam?.second
+              if (examDays != null && examDays > 0) {
+                NumberTickerText(
+                  targetValue = examDays.toFloat(),
+                  format = { "${it.toInt()} ngày" },
+                  style = MaterialTheme.typography.displaySmall,
+                  color = Cinnabar,
+                )
+              } else {
+                Text(
+                  if (examDays == 0) "Hôm nay" else "—",
+                  style = MaterialTheme.typography.displaySmall,
+                  color = Cinnabar,
+                  maxLines = 1,
+                  softWrap = false,
+                )
               }
-              Text(daysLabel, style = MaterialTheme.typography.displaySmall, color = Cinnabar)
-              Text(nextExam?.first?.name ?: "Chưa có lịch thi", style = MaterialTheme.typography.bodySmall, maxLines = 1)
+              Text(
+                nextExam?.first?.name ?: "Chưa có lịch thi",
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+              )
             }
           }
         }
@@ -757,7 +818,7 @@ private fun OverviewScreen(
       }
     }
 
-    // Next-Wave Feature 3: Course-Linked Pomodoro Deep-Focus Timer & Streak
+    // Next-Wave Feature 3: Course-Linked Tidal Pomodoro + 7-Day Streak + Focus Bar Chart
     item {
       StaggeredReveal(3) {
         PomodoroFocusCard(
@@ -765,7 +826,25 @@ private fun OverviewScreen(
           focusMinutesByCourse = state.focusMinutesByCourse,
           streakDays = state.streakDays,
           onRecordSession = onRecordFocusSession,
+          onCelebrate = onCelebrate,
         )
+      }
+    }
+
+    item {
+      StaggeredReveal(4) {
+        StreakAdventRow(streakDays = state.streakDays)
+      }
+    }
+
+    if (state.courses.isNotEmpty()) {
+      item {
+        StaggeredReveal(4) {
+          StudyFocusBarChart(
+            courses = state.courses,
+            focusMinutesByCourse = state.focusMinutesByCourse,
+          )
+        }
       }
     }
 
@@ -853,41 +932,7 @@ private fun OverviewScreen(
       }
     }
 
-    // Compact Cloud Sync & OTA quick status row
-    item {
-      StaggeredReveal(4) {
-        Surface(
-          modifier = Modifier
-            .fillMaxWidth()
-            .tactilePressScale(onClick = onOpenServerPanel),
-          shape = RoundedCornerShape(20.dp),
-          color = Porcelain,
-          border = BorderStroke(1.dp, Hairline),
-        ) {
-          Row(
-            modifier = Modifier
-              .fillMaxWidth()
-              .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-              Text("CLOUD SYNC D1 & OTA", style = MaterialTheme.typography.labelSmall, color = Jade)
-              Text(
-                if (state.syncUsername != null) "Đã đồng bộ: ${state.syncUsername}" else "Chưa đăng nhập đồng bộ đám mây",
-                style = MaterialTheme.typography.bodySmall,
-                color = SumiInk,
-              )
-            }
-            EditorialBadge(
-              text = if (state.otaInfo?.isUpdateAvailable == true) "BẢN MỚI v${state.otaInfo.latestVersion}" else "CẤU HÌNH →",
-              containerColor = if (state.otaInfo?.isUpdateAvailable == true) CinnabarSoft else PaperDeep,
-              contentColor = if (state.otaInfo?.isUpdateAvailable == true) Cinnabar else SumiInk,
-            )
-          }
-        }
-      }
-    }
+    // Removed redundant Cloud Sync box (accessible cleanly from top-right Settings icon)
 
     state.lessons.firstOrNull()?.let { latest ->
       item {
@@ -1075,71 +1120,224 @@ private fun TimetableScreen(
       }
     }
 
-    items(listOf(2, 3, 4, 5, 6, 7, 8)) { day ->
-      val isToday = day == todayDow
-      val daySlots = state.slots.filter { it.dayOfWeek == day }.sortedBy { it.startTime }
-      StaggeredReveal(day - 1) {
+    // Interactive 1-Line Day Selector Strip (T2..CN) + Visual Vertical Timeline Rail
+    item {
+      var selectedDay by remember { mutableIntStateOf(todayDow) }
+      val selectedSlots = state.slots.filter { it.dayOfWeek == selectedDay }.sortedBy { it.startTime }
+
+      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Horizontal 1-line Day Strip
         Surface(
           modifier = Modifier.fillMaxWidth(),
           shape = RoundedCornerShape(22.dp),
-          color = if (isToday) Porcelain else Porcelain.copy(alpha = 0.9f),
-          border = BorderStroke(if (isToday) 1.5.dp else 1.dp, if (isToday) Cinnabar.copy(alpha = 0.65f) else Hairline),
-          shadowElevation = if (isToday) 3.dp else 0.dp,
+          color = Porcelain,
+          shadowElevation = 3.dp,
         ) {
-          Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-              Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(dayLabels[day] ?: "", style = MaterialTheme.typography.titleLarge)
-                if (isToday) {
-                  EditorialBadge("HÔM NAY", CinnabarSoft, Cinnabar)
-                }
+          Row(
+            modifier = Modifier
+              .fillMaxWidth()
+              .padding(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+          ) {
+            listOf(2, 3, 4, 5, 6, 7, 8).forEach { d ->
+              val active = d == selectedDay
+              val isToday = d == todayDow
+              val count = state.slots.count { it.dayOfWeek == d }
+              Column(
+                modifier = Modifier
+                  .weight(1f)
+                  .clip(RoundedCornerShape(16.dp))
+                  .background(
+                    when {
+                      active -> SumiInk
+                      isToday -> CinnabarSoft
+                      else -> Color.Transparent
+                    },
+                  )
+                  .clickable { selectedDay = d }
+                  .padding(vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+              ) {
+                Text(
+                  if (d == 8) "CN" else "T$d",
+                  fontSize = 11.sp,
+                  fontWeight = if (active || isToday) FontWeight.Bold else FontWeight.Medium,
+                  color = when {
+                    active -> Porcelain
+                    isToday -> Cinnabar
+                    else -> InkSoft
+                  },
+                  maxLines = 1,
+                  softWrap = false,
+                )
+                Box(
+                  modifier = Modifier
+                    .size(5.dp)
+                    .clip(CircleShape)
+                    .background(
+                      when {
+                        count > 0 && active -> Color(0xFFFFB4A2)
+                        count > 0 -> Jade
+                        else -> Color.Transparent
+                      },
+                    ),
+                )
               }
-              Text("${daySlots.size} ca", style = MaterialTheme.typography.labelSmall)
             }
-            if (daySlots.isEmpty()) {
-              Text("Không có lịch học", style = MaterialTheme.typography.bodySmall)
-            } else {
-              daySlots.forEach { slot ->
-                Surface(
+          }
+        }
+
+        // Selected Day Visual Timeline
+        AnimatedContent(
+          targetState = selectedDay,
+          transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },
+          label = "dayTimeline",
+        ) { activeDay ->
+          val slotsForDay = state.slots.filter { it.dayOfWeek == activeDay }.sortedBy { it.startTime }
+          if (slotsForDay.isEmpty()) {
+            Surface(
+              modifier = Modifier.fillMaxWidth(),
+              shape = RoundedCornerShape(26.dp),
+              color = Porcelain,
+              shadowElevation = 2.dp,
+            ) {
+              Column(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .padding(22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+              ) {
+                Image(
+                  painter = painterResource(R.drawable.art_empty_zen),
+                  contentDescription = "Ngày rảnh thư thái",
+                  contentScale = ContentScale.Crop,
+                  modifier = Modifier
+                    .size(124.dp)
+                    .clip(RoundedCornerShape(24.dp)),
+                )
+                Text(
+                  "${dayLabels[activeDay] ?: ""} không có ca học",
+                  style = MaterialTheme.typography.titleMedium,
+                  maxLines = 1,
+                  softWrap = false,
+                )
+                Text(
+                  "Thời gian tuyệt vời để ôn Flashcard SRS hoặc bật Pomodoro!",
+                  style = MaterialTheme.typography.bodySmall,
+                  color = InkSoft,
+                )
+              }
+            }
+          } else {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+              slotsForDay.forEach { slot ->
+                val accent = courseAccentColor("", slot.courseName)
+                Row(
                   modifier = Modifier.fillMaxWidth(),
-                  shape = RoundedCornerShape(14.dp),
-                  color = if (isToday) CinnabarSoft.copy(alpha = 0.45f) else Paper,
+                  horizontalArrangement = Arrangement.spacedBy(10.dp),
+                  verticalAlignment = Alignment.Top,
                 ) {
-                  Row(
-                    modifier = Modifier.padding(12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top,
+                  // Left Timeline Rail
+                  Column(
+                    modifier = Modifier.width(48.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                   ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                      Text(slot.courseName, style = MaterialTheme.typography.titleMedium)
-                      Text(
-                        "${slot.startTime}–${slot.endTime}  ·  ${slot.room.ifBlank { "Chưa rõ phòng" }}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Cinnabar,
+                    Text(
+                      slot.startTime,
+                      fontFamily = FontFamily.Monospace,
+                      fontSize = 11.sp,
+                      fontWeight = FontWeight.Bold,
+                      color = accent,
+                      maxLines = 1,
+                      softWrap = false,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Box(
+                      modifier = Modifier
+                        .size(10.dp)
+                        .clip(CircleShape)
+                        .background(accent),
+                    )
+                    Box(
+                      modifier = Modifier
+                        .width(2.dp)
+                        .height(48.dp)
+                        .background(accent.copy(alpha = 0.25f)),
+                    )
+                  }
+
+                  // Right Color-Coded Class Card
+                  Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(20.dp),
+                    color = Porcelain,
+                    shadowElevation = 3.dp,
+                  ) {
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                      Box(
+                        modifier = Modifier
+                          .width(5.dp)
+                          .height(84.dp)
+                          .background(accent),
                       )
-                      if (slot.lecturer.isNotBlank()) Text(slot.lecturer, style = MaterialTheme.typography.bodySmall)
-                    }
-                    Row {
-                      TextButton(
-                        onClick = {
-                          editingSlotId = slot.id
-                          courseName = slot.courseName
-                          dayOfWeek = slot.dayOfWeek
-                          startTime = slot.startTime
-                          endTime = slot.endTime
-                          room = slot.room
-                          lecturer = slot.lecturer
-                          showAdd = true
-                        },
-                        contentPadding = PaddingValues(horizontal = 8.dp),
+                      Row(
+                        modifier = Modifier
+                          .weight(1f)
+                          .padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top,
                       ) {
-                        Text("Sửa", fontSize = 11.sp, color = Jade, fontWeight = FontWeight.SemiBold)
-                      }
-                      TextButton(
-                        onClick = { onDeleteSlot(slot.id) },
-                        contentPadding = PaddingValues(horizontal = 8.dp),
-                      ) {
-                        Text("Xoá", fontSize = 11.sp, color = InkSoft)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                          Text(
+                            slot.courseName,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                          )
+                          Text(
+                            "${slot.startTime}–${slot.endTime} · ${slot.room.ifBlank { "Chưa rõ phòng" }}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = accent,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                          )
+                          if (slot.lecturer.isNotBlank()) {
+                            Text(
+                              slot.lecturer,
+                              style = MaterialTheme.typography.bodySmall,
+                              maxLines = 1,
+                              softWrap = false,
+                              overflow = TextOverflow.Ellipsis,
+                            )
+                          }
+                        }
+                        Row {
+                          TextButton(
+                            onClick = {
+                              editingSlotId = slot.id
+                              courseName = slot.courseName
+                              dayOfWeek = slot.dayOfWeek
+                              startTime = slot.startTime
+                              endTime = slot.endTime
+                              room = slot.room
+                              lecturer = slot.lecturer
+                              showAdd = true
+                            },
+                            contentPadding = PaddingValues(horizontal = 6.dp),
+                          ) {
+                            Text("Sửa", fontSize = 11.sp, color = Jade, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                          }
+                          TextButton(
+                            onClick = { onDeleteSlot(slot.id) },
+                            contentPadding = PaddingValues(horizontal = 6.dp),
+                          ) {
+                            Text("Xoá", fontSize = 11.sp, color = InkSoft, maxLines = 1, softWrap = false)
+                          }
+                        }
                       }
                     }
                   }
@@ -1340,9 +1538,122 @@ private fun CoursesScreen(
       }
     }
 
+    // Horizontal Illustrated Course Cover Deck (Magazine-style visual cards!)
+    item {
+      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("BỘ SƯU TẬP MÔN HỌC (${state.courses.size})", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+          items(state.courses, key = { "cover_${it.id}" }) { course ->
+            val dLeft = course.daysLeft
+            val isFiltered = selectedCourseFilterId == course.id
+            val countdownBadge = when {
+              dLeft == null -> "${course.credits} TC"
+              dLeft < 0 -> "Đã thi"
+              dLeft == 0 -> "Thi hôm nay!"
+              else -> "Còn ${dLeft}d"
+            }
+            Box(
+              modifier = Modifier
+                .width(196.dp)
+                .height(132.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .tactilePressScale {
+                  selectedCourseFilterId = if (isFiltered) null else course.id
+                },
+            ) {
+              Image(
+                painter = painterResource(courseCoverDrawable(course.code, course.name)),
+                contentDescription = course.name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+              )
+              Box(
+                modifier = Modifier
+                  .fillMaxSize()
+                  .background(
+                    Brush.verticalGradient(
+                      listOf(
+                        Color(0x33000000),
+                        Color(0xD812171D),
+                      ),
+                    ),
+                  ),
+              )
+              if (isFiltered) {
+                Box(
+                  modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Color.Transparent),
+                )
+              }
+              Column(
+                modifier = Modifier
+                  .fillMaxSize()
+                  .padding(14.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
+              ) {
+                Row(
+                  modifier = Modifier.fillMaxWidth(),
+                  horizontalArrangement = Arrangement.SpaceBetween,
+                  verticalAlignment = Alignment.CenterVertically,
+                ) {
+                  Surface(shape = CircleShape, color = Color(0x45FFFFFF)) {
+                    Text(
+                      course.code,
+                      modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                      fontFamily = FontFamily.Monospace,
+                      fontSize = 10.sp,
+                      fontWeight = FontWeight.Bold,
+                      color = Color.White,
+                      maxLines = 1,
+                      softWrap = false,
+                    )
+                  }
+                  Surface(
+                    shape = CircleShape,
+                    color = if (isFiltered) Jade else Color(0x55000000),
+                  ) {
+                    Text(
+                      if (isFiltered) "Đang lọc" else countdownBadge,
+                      modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                      fontSize = 10.sp,
+                      fontWeight = FontWeight.SemiBold,
+                      color = Color.White,
+                      maxLines = 1,
+                      softWrap = false,
+                    )
+                  }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                  Text(
+                    course.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Color.White,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                  )
+                  Text(
+                    "${course.lecturer.ifBlank { "Chưa rõ GV" }} · ${course.room.ifBlank { "—" }}",
+                    fontSize = 11.sp,
+                    color = Color(0xFFD6DCE2),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                  )
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
     // Course Cards List (Full CRUD + live examDate countdown)
     item {
-      Text("DANH SÁCH MÔN HỌC (${state.courses.size})", style = MaterialTheme.typography.labelSmall)
+      Text("QUẢN LÝ NHANH MÔN HỌC", style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
     }
 
     items(state.courses, key = { it.id }) { course ->

@@ -4,6 +4,7 @@ import android.media.MediaPlayer
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -424,6 +425,7 @@ fun PomodoroFocusCard(
   focusMinutesByCourse: Map<String, Int>,
   streakDays: Int,
   onRecordSession: (String, Int) -> Unit,
+  onCelebrate: () -> Unit = {},
 ) {
   var selectedCourseId by remember { mutableStateOf(courses.firstOrNull()?.id ?: "general") }
   LaunchedEffect(courses) {
@@ -432,7 +434,7 @@ fun PomodoroFocusCard(
     }
   }
 
-  val presets = listOf(25 to "25p", 50 to "50p Sâu", 90 to "90p Thi thử")
+  val presets = listOf(25 to "25p", 50 to "50p", 90 to "90p")
   var presetMinutes by remember { mutableIntStateOf(25) }
   var remainingSec by remember { mutableIntStateOf(25 * 60) }
   var isRunning by remember { mutableStateOf(false) }
@@ -444,6 +446,7 @@ fun PomodoroFocusCard(
       if (remainingSec == 0) {
         isRunning = false
         onRecordSession(selectedCourseId, presetMinutes)
+        onCelebrate()
         remainingSec = presetMinutes * 60
       }
     }
@@ -453,118 +456,144 @@ fun PomodoroFocusCard(
   val progress = ((totalSec - remainingSec).toFloat() / totalSec).coerceIn(0f, 1f)
   val courseFocusMin = focusMinutesByCourse[selectedCourseId] ?: 0
 
-  Surface(
+  BorderBeamBox(
     modifier = Modifier.fillMaxWidth(),
-    shape = RoundedCornerShape(24.dp),
-    color = Porcelain,
-    border = BorderStroke(1.dp, Hairline),
+    cornerRadius = 26.dp,
+    active = isRunning,
   ) {
-    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        EditorialBadge("POMODORO TẬP TRUNG", JadeSoft, Jade)
-        EditorialBadge("CHUỖI $streakDays NGÀY 🔥", CinnabarSoft, Cinnabar)
-      }
+    Surface(
+      modifier = Modifier.fillMaxWidth(),
+      shape = RoundedCornerShape(26.dp),
+      color = Porcelain,
+    ) {
+      Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          EditorialBadge("POMODORO SÓNG TẬP TRUNG", JadeSoft, Jade)
+          EditorialBadge("CHUỖI $streakDays NGÀY", CinnabarSoft, Cinnabar)
+        }
 
-      if (courses.isNotEmpty()) {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-          items(courses, key = { it.id }) { c ->
-            FilterChip(
-              selected = selectedCourseId == c.id,
-              onClick = { selectedCourseId = c.id },
-              label = { Text(c.code, fontSize = 11.sp, fontFamily = FontFamily.Monospace) },
-              colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = SumiInk,
-                selectedLabelColor = Porcelain,
-              ),
-            )
+        if (courses.isNotEmpty()) {
+          LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(courses, key = { it.id }) { c ->
+              FilterChip(
+                selected = selectedCourseId == c.id,
+                onClick = { selectedCourseId = c.id },
+                label = {
+                  Text(
+                    c.code,
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Monospace,
+                    maxLines = 1,
+                    softWrap = false,
+                  )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                  selectedContainerColor = courseAccentColor(c.code, c.name),
+                  selectedLabelColor = androidx.compose.ui.graphics.Color.White,
+                ),
+              )
+            }
           }
         }
-      }
 
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Bottom,
-      ) {
-        Text(
-          formatDuration(remainingSec),
-          fontFamily = FontFamily.Monospace,
-          fontSize = 36.sp,
-          fontWeight = FontWeight.Bold,
-          color = SumiInk,
-        )
-        Text(
-          "Đã học môn này: ${courseFocusMin}p",
-          style = MaterialTheme.typography.bodySmall,
-          color = Jade,
-        )
-      }
-
-      LinearProgressIndicator(
-        progress = { progress },
-        modifier = Modifier
-          .fillMaxWidth()
-          .height(6.dp)
-          .clip(CircleShape),
-        color = Cinnabar,
-        trackColor = PaperDeep,
-      )
-
-      Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        presets.forEach { (mins, label) ->
-          val active = presetMinutes == mins
-          FilterChip(
-            selected = active,
-            onClick = {
-              isRunning = false
-              presetMinutes = mins
-              remainingSec = mins * 60
-            },
-            label = { Text(label, fontSize = 11.sp) },
-            colors = FilterChipDefaults.filterChipColors(
-              selectedContainerColor = Cinnabar,
-              selectedLabelColor = Porcelain,
-            ),
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+          TidalPomodoroRing(
+            progress = if (progress == 0f) 0.18f else progress,
+            timeText = formatDuration(remainingSec),
+            running = isRunning,
           )
-        }
-      }
 
-      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(
-          onClick = { isRunning = !isRunning },
-          colors = ButtonDefaults.buttonColors(containerColor = if (isRunning) Cinnabar else SumiInk),
-          shape = CircleShape,
-          contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-        ) {
-          Text(if (isRunning) "Tạm dừng" else "Bắt đầu", fontSize = 12.sp)
-        }
-        OutlinedButton(
-          onClick = {
-            isRunning = false
-            remainingSec = presetMinutes * 60
-          },
-          shape = CircleShape,
-          contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-        ) {
-          Text("Đặt lại", fontSize = 12.sp, color = InkSoft)
-        }
-        OutlinedButton(
-          onClick = {
-            isRunning = false
-            val elapsedMin = ((totalSec - remainingSec) / 60).coerceAtLeast(1)
-            val logged = if (remainingSec == totalSec) presetMinutes else elapsedMin
-            onRecordSession(selectedCourseId, logged)
-            remainingSec = presetMinutes * 60
-          },
-          border = BorderStroke(1.dp, Jade),
-          shape = CircleShape,
-          contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-        ) {
-          Text("Ghi nhận phiên", fontSize = 12.sp, color = Jade, fontWeight = FontWeight.SemiBold)
+          Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Text(
+              "Đã học môn này: ${courseFocusMin}p",
+              style = MaterialTheme.typography.bodySmall,
+              color = Jade,
+              maxLines = 1,
+              softWrap = false,
+            )
+
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+              presets.forEach { (mins, label) ->
+                val active = presetMinutes == mins
+                Surface(
+                  modifier = Modifier
+                    .weight(1f)
+                    .tactilePressScale {
+                      isRunning = false
+                      presetMinutes = mins
+                      remainingSec = mins * 60
+                    },
+                  shape = CircleShape,
+                  color = if (active) Cinnabar else PaperDeep,
+                ) {
+                  Box(
+                    modifier = Modifier.padding(vertical = 6.dp),
+                    contentAlignment = Alignment.Center,
+                  ) {
+                    Text(
+                      label,
+                      fontSize = 11.sp,
+                      fontWeight = FontWeight.SemiBold,
+                      color = if (active) androidx.compose.ui.graphics.Color.White else InkSoft,
+                      maxLines = 1,
+                      softWrap = false,
+                    )
+                  }
+                }
+              }
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+              Button(
+                onClick = { isRunning = !isRunning },
+                colors = ButtonDefaults.buttonColors(containerColor = if (isRunning) Cinnabar else SumiInk),
+                shape = CircleShape,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                modifier = Modifier.weight(1f),
+              ) {
+                Text(
+                  if (isRunning) "Tạm dừng" else "Bắt đầu",
+                  fontSize = 11.sp,
+                  maxLines = 1,
+                  softWrap = false,
+                )
+              }
+              OutlinedButton(
+                onClick = {
+                  isRunning = false
+                  val elapsedMin = ((totalSec - remainingSec) / 60).coerceAtLeast(1)
+                  val logged = if (remainingSec == totalSec) presetMinutes else elapsedMin
+                  onRecordSession(selectedCourseId, logged)
+                  onCelebrate()
+                  remainingSec = presetMinutes * 60
+                },
+                border = BorderStroke(1.dp, Jade),
+                shape = CircleShape,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                modifier = Modifier.weight(1f),
+              ) {
+                Text(
+                  "Hoàn tất",
+                  fontSize = 11.sp,
+                  color = Jade,
+                  fontWeight = FontWeight.SemiBold,
+                  maxLines = 1,
+                  softWrap = false,
+                )
+              }
+            }
+          }
         }
       }
     }

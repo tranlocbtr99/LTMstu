@@ -11,8 +11,8 @@ android {
     applicationId = "vn.studyflow.app"
     minSdk = 24
     targetSdk = 36
-    versionCode = 2
-    versionName = "2.1.0"
+    versionCode = 3
+    versionName = "2.1.1"
   }
 
   buildTypes {
@@ -64,6 +64,9 @@ dependencies {
   implementation(libs.androidx.compose.material.icons.extended)
   implementation(libs.haze)
   implementation(libs.haze.materials)
+  implementation(libs.konfetti.compose)
+  implementation(libs.compose.shimmer)
+  implementation(libs.compose.charts)
   // Tooling
   debugImplementation(libs.androidx.compose.ui.tooling)
   // Instrumented tests

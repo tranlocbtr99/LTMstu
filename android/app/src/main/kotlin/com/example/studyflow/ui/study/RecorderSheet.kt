@@ -248,7 +248,7 @@ fun RecorderSheet(
             modifier = Modifier.padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
           ) {
-            WaveformBars(active = state.isRecording)
+            EchoWaveOrb(active = state.isRecording)
             Spacer(Modifier.height(10.dp))
             Text(
               formatDuration(state.recordingSeconds),
@@ -507,41 +507,6 @@ fun RecorderSheet(
           }
         }
       }
-    }
-  }
-}
-
-@Composable
-private fun WaveformBars(active: Boolean) {
-  val transition = rememberInfiniteTransition(label = "wave")
-  val anim by transition.animateFloat(
-    initialValue = 0.25f,
-    targetValue = 1f,
-    animationSpec = infiniteRepeatable(
-      animation = tween(durationMillis = 650),
-      repeatMode = RepeatMode.Reverse,
-    ),
-    label = "bar",
-  )
-
-  Row(
-    modifier = Modifier.height(34.dp),
-    horizontalArrangement = Arrangement.spacedBy(5.dp),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    repeat(16) { idx ->
-      val factor = if (active) {
-        (0.28f + ((idx * 37 % 10) / 10f) * anim).coerceIn(0.25f, 1f)
-      } else {
-        0.22f + (idx % 3) * 0.1f
-      }
-      Box(
-        modifier = Modifier
-          .width(4.dp)
-          .height((32 * factor).dp)
-          .clip(CircleShape)
-          .background(if (active) Cinnabar else PaperDeep),
-      )
     }
   }
 }

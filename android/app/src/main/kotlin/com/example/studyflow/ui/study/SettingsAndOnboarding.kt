@@ -18,6 +18,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -62,7 +63,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import com.example.studyflow.R
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -127,49 +131,41 @@ fun SplashScreen() {
       .background(Paper),
     contentAlignment = Alignment.Center,
   ) {
-    InkMistAmbientBackdrop(modifier = Modifier.fillMaxSize())
+    LivingInkAuroraBackdrop(modifier = Modifier.fillMaxSize())
 
     Column(
       modifier = Modifier
-        .padding(horizontal = 36.dp)
+        .padding(horizontal = 32.dp)
         .graphicsLayer { alpha = contentAlpha.value },
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      Box(
+      Surface(
         modifier = Modifier
-          .size(76.dp)
+          .size(168.dp)
           .graphicsLayer {
             scaleX = sealScale.value
             scaleY = sealScale.value
-          }
-          .clip(RoundedCornerShape(24.dp))
-          .background(SumiInk),
-        contentAlignment = Alignment.Center,
+          },
+        shape = RoundedCornerShape(32.dp),
+        shadowElevation = 10.dp,
       ) {
-        Box(
-          modifier = Modifier
-            .size(64.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(Cinnabar.copy(alpha = 0.14f)),
-          contentAlignment = Alignment.Center,
-        ) {
-          Text(
-            "S",
-            color = Paper,
-            fontFamily = FontFamily.Serif,
-            fontWeight = FontWeight.Bold,
-            fontSize = 36.sp,
-          )
-        }
+        Image(
+          painter = painterResource(R.drawable.art_onboarding_welcome),
+          contentDescription = "StudyFlow Welcome Art",
+          contentScale = ContentScale.Crop,
+          modifier = Modifier.fillMaxSize(),
+        )
       }
 
-      Text("StudyFlow v2", style = MaterialTheme.typography.displaySmall, color = SumiInk)
+      Text("StudyFlow", style = MaterialTheme.typography.displaySmall, color = SumiInk, maxLines = 1, softWrap = false)
       Text(
         "Không gian Học tập & Ghi âm AI",
         style = MaterialTheme.typography.bodyMedium,
         color = InkSoft,
         textAlign = TextAlign.Center,
+        maxLines = 1,
+        softWrap = false,
       )
 
       Spacer(Modifier.height(10.dp))
@@ -230,6 +226,21 @@ fun PolicyConsentScreen(
           Spacer(Modifier.height(4.dp))
           Text("StudyFlow v2", style = MaterialTheme.typography.headlineMedium)
         }
+      }
+
+      Surface(
+        modifier = Modifier
+          .fillMaxWidth()
+          .height(150.dp),
+        shape = RoundedCornerShape(24.dp),
+        shadowElevation = 6.dp,
+      ) {
+        Image(
+          painter = painterResource(R.drawable.art_onboarding_welcome),
+          contentDescription = "StudyFlow Illustration",
+          contentScale = ContentScale.Crop,
+          modifier = Modifier.fillMaxSize(),
+        )
       }
 
       Text(
