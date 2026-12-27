@@ -11,8 +11,8 @@ android {
     applicationId = "vn.studyflow.app"
     minSdk = 24
     targetSdk = 36
-    versionCode = 4
-    versionName = "2.1.2"
+    versionCode = 5
+    versionName = "2.1.3"
   }
 
   buildTypes {

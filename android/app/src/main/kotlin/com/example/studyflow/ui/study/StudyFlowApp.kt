@@ -851,30 +851,34 @@ private fun OverviewScreen(
       }
     }
 
-    if (state.courses.isNotEmpty()) {
-      item {
-        StaggeredReveal(4) {
-          StudyFocusBarChart(
-            courses = state.courses,
-            focusMinutesByCourse = state.focusMinutesByCourse,
-          )
-        }
-      }
-    }
-
-    // Feature 2: Smart Exam Sprint Planner
+    // Feature 2: Smart Exam Sprint Planner (clean 0-wrap layout)
     item {
-      StaggeredReveal(3) {
+      StaggeredReveal(4) {
         Surface(
           modifier = Modifier.fillMaxWidth(),
           shape = RoundedCornerShape(24.dp),
           color = Porcelain,
           border = BorderStroke(1.dp, Hairline),
         ) {
-          Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-              EditorialBadge("LỘ TRÌNH ÔN THI NƯỚC RÚT · AI", CinnabarSoft, Cinnabar)
-              Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+          Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            EditorialBadge("LỘ TRÌNH ÔN THI AI", CinnabarSoft, Cinnabar)
+
+            Text(
+              state.studyPlan?.title ?: "Xếp lịch ôn theo ngày thi, tín chỉ & điểm",
+              style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+              state.studyPlan?.strategySummary?.takeIf { it.isNotBlank() }
+                ?: "Tự động phân bổ thời gian theo lịch thi & $dueFlashcardsCount thẻ đến hạn.",
+              style = MaterialTheme.typography.bodySmall,
+            )
+
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.SpaceBetween,
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(2, 3, 4).forEach { hrs ->
                   val active = dailyHours == hrs
                   Box(
@@ -882,42 +886,39 @@ private fun OverviewScreen(
                       .clip(CircleShape)
                       .background(if (active) SumiInk else PaperDeep)
                       .clickable { dailyHours = hrs }
-                      .padding(horizontal = 9.dp, vertical = 4.dp),
+                      .padding(horizontal = 11.dp, vertical = 6.dp),
                   ) {
-                    Text("${hrs}h/ngày", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = if (active) Porcelain else InkSoft)
+                    Text(
+                      "${hrs}h",
+                      fontSize = 11.sp,
+                      fontWeight = FontWeight.SemiBold,
+                      color = if (active) Porcelain else InkSoft,
+                      maxLines = 1,
+                      softWrap = false,
+                    )
                   }
                 }
               }
-            }
 
-            Text(
-              state.studyPlan?.title ?: "Tự động xếp lịch ôn theo ngày thi, tín chỉ & điểm",
-              style = MaterialTheme.typography.titleLarge,
-            )
-            if (state.studyPlan != null && state.studyPlan.strategySummary.isNotBlank()) {
-              Text(state.studyPlan.strategySummary, style = MaterialTheme.typography.bodySmall)
-            } else {
-              Text(
-                "Kết hợp đếm ngược ngày thi, trọng số tín chỉ, điểm hiện tại và $dueFlashcardsCount thẻ SRS đến hạn.",
-                style = MaterialTheme.typography.bodySmall,
-              )
-            }
-
-            Button(
-              onClick = { onGenerateStudyPlan(dailyHours) },
-              enabled = !state.isGeneratingPlan && state.courses.isNotEmpty(),
-              colors = ButtonDefaults.buttonColors(containerColor = SumiInk, contentColor = Porcelain),
-              shape = CircleShape,
-            ) {
-              Text(
-                when {
-                  state.courses.isEmpty() -> "Thêm môn học trước"
-                  state.isGeneratingPlan -> "Đang lập lộ trình..."
-                  state.studyPlan == null -> "Tạo lộ trình ôn thi AI"
-                  else -> "Cập nhật lộ trình AI"
-                },
-                fontSize = 12.sp,
-              )
+              Button(
+                onClick = { onGenerateStudyPlan(dailyHours) },
+                enabled = !state.isGeneratingPlan && state.courses.isNotEmpty(),
+                colors = ButtonDefaults.buttonColors(containerColor = SumiInk, contentColor = Porcelain),
+                shape = CircleShape,
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+              ) {
+                Text(
+                  when {
+                    state.courses.isEmpty() -> "Thêm môn trước"
+                    state.isGeneratingPlan -> "Đang lập..."
+                    state.studyPlan == null -> "Tạo lộ trình"
+                    else -> "Cập nhật"
+                  },
+                  fontSize = 12.sp,
+                  maxLines = 1,
+                  softWrap = false,
+                )
+              }
             }
 
             state.studyPlan?.days?.forEach { day ->
@@ -1028,40 +1029,79 @@ private fun TimetableScreen(
     item {
       StaggeredReveal(0) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Thời khoá biểu học kỳ", style = MaterialTheme.typography.headlineMedium)
-            EditorialBadge("HÔM NAY: ${dayLabels[todayDow]?.uppercase() ?: ""}", CinnabarSoft, Cinnabar)
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Text(
+              "Thời khoá biểu",
+              style = MaterialTheme.typography.headlineMedium,
+              maxLines = 1,
+              softWrap = false,
+            )
+            EditorialBadge(
+              "HÔM NAY · ${if (todayDow == 8) "CN" else "T$todayDow"}",
+              CinnabarSoft,
+              Cinnabar,
+            )
           }
-          LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item {
-              Button(
-                onClick = { imagePicker.launch("image/*") },
-                enabled = !state.isProcessingAi,
-                colors = ButtonDefaults.buttonColors(containerColor = SumiInk),
-                shape = CircleShape,
-              ) { Text(if (state.isProcessingAi) "Đang quét..." else "Quét ảnh TKB AI", fontSize = 12.sp) }
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Button(
+              onClick = { imagePicker.launch("image/*") },
+              enabled = !state.isProcessingAi,
+              colors = ButtonDefaults.buttonColors(containerColor = SumiInk, contentColor = Porcelain),
+              shape = CircleShape,
+              contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+              modifier = Modifier.weight(1f),
+            ) {
+              Text(
+                if (state.isProcessingAi) "Đang quét" else "Quét AI",
+                fontSize = 12.sp,
+                maxLines = 1,
+                softWrap = false,
+              )
             }
-            item {
-              OutlinedButton(
-                onClick = {
-                  if (showAdd) {
-                    showAdd = false
-                    resetForm()
-                  } else {
-                    resetForm()
-                    showAdd = true
-                  }
-                },
-                border = BorderStroke(1.dp, Cinnabar),
-                shape = CircleShape,
-              ) { Text(if (showAdd) "Đóng" else "+ Thêm ca", color = Cinnabar, fontSize = 12.sp) }
+            OutlinedButton(
+              onClick = {
+                if (showAdd) {
+                  showAdd = false
+                  resetForm()
+                } else {
+                  resetForm()
+                  showAdd = true
+                }
+              },
+              border = BorderStroke(1.dp, Cinnabar),
+              shape = CircleShape,
+              contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+              modifier = Modifier.weight(1f),
+            ) {
+              Text(
+                if (showAdd) "Đóng" else "+ Thêm ca",
+                color = Cinnabar,
+                fontSize = 12.sp,
+                maxLines = 1,
+                softWrap = false,
+              )
             }
-            item {
-              OutlinedButton(
-                onClick = onExportIcs,
-                border = BorderStroke(1.dp, Jade),
-                shape = CircleShape,
-              ) { Text("Xuất lịch .ics", color = Jade, fontSize = 12.sp) }
+            OutlinedButton(
+              onClick = onExportIcs,
+              border = BorderStroke(1.dp, Jade),
+              shape = CircleShape,
+              contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+              modifier = Modifier.weight(1f),
+            ) {
+              Text(
+                "Lịch .ics",
+                color = Jade,
+                fontSize = 12.sp,
+                maxLines = 1,
+                softWrap = false,
+              )
             }
           }
         }
@@ -1447,15 +1487,19 @@ private fun CoursesScreen(
   ) {
     item {
       StaggeredReveal(0) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          Text(
-            "Môn học & Ghi chú AI",
-            style = MaterialTheme.typography.headlineMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-          LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Text(
+              "Môn học",
+              style = MaterialTheme.typography.headlineMedium,
+              maxLines = 1,
+              softWrap = false,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
               OutlinedButton(
                 onClick = {
                   if (showCourseForm) {
@@ -1472,8 +1516,6 @@ private fun CoursesScreen(
               ) {
                 Text(if (showCourseForm) "Đóng" else "+ Môn", color = Jade, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
               }
-            }
-            item {
               OutlinedButton(
                 onClick = { pdfIngestLauncher.launch("application/pdf") },
                 enabled = !state.isProcessingAi,
@@ -1484,22 +1526,21 @@ private fun CoursesScreen(
                 Text("+ PDF", color = SumiInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
               }
             }
-            item {
-              Button(
-                onClick = { onOpenRecorder(selectedCourseFilterId) },
-                colors = ButtonDefaults.buttonColors(containerColor = Cinnabar, contentColor = Color.White),
-                shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-              ) {
-                Text("+ Ghi âm", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
-              }
-            }
           }
           OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
-            label = { Text("Tìm trong ghi chú, công thức, transcript...") },
+            placeholder = {
+              Text(
+                "Tìm ghi chú, công thức...",
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+                fontSize = 13.sp,
+              )
+            },
             singleLine = true,
+            shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth(),
           )
         }
